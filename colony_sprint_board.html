@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colony — Sprint Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --canvas:     #0A0A0A;
+      --surface:    #111113;
+      --surface-2:  #17171A;
+      --surface-3:  #1F1F23;
+      --card:       #141416;
+      --border:     rgba(255,255,255,0.055);
+      --border-hi:  rgba(255,255,255,0.10);
+      --amber:      #D97706;
+      --amber-lt:   #F59E0B;
+      --amber-dim:  rgba(217,119,6,0.10);
+      --teal:       #0D9488;
+      --teal-lt:    #2DD4BF;
+      --teal-dim:   rgba(45,212,191,0.10);
+      --red:        #F87171;
+      --red-dim:    rgba(248,113,113,0.10);
+      --indigo:     #818CF8;
+      --indigo-dim: rgba(129,140,248,0.10);
+      --t1:         #F0EDED;
+      --t2:         #888;
+      --t3:         #444;
+      --sidebar-w:  228px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--canvas);
+      color: var(--t1);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Atmosphere */
+    .ambient {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+    }
+    .ambient-glow {
+      position: absolute;
+      top: -100px; left: 55%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse,rgba(217,119,6,0.045) 0%,transparent 65%);
+    }
+    .ambient-grain {
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    /* App shell */
+    .app { position:relative; z-index:1; display:flex; height:100vh; }
+
+    /* ════════════════════
+       SIDEBAR
+    ════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: rgba(11,11,13,0.98);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 18px 16px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-wordmark {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      color: var(--t1);
+    }
+
+    .nav { flex:1; padding: 10px 8px; overflow-y:auto; }
+
+    .nav-group {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--t3);
+      padding: 14px 8px 5px;
+    }
+
+    .ni {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--t2);
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.12s, color 0.12s;
+      position: relative;
+    }
+    .ni:hover { background: var(--surface-2); color: var(--t1); }
+    .ni.active { background: var(--amber-dim); color: var(--amber); font-weight: 500; }
+    .ni.active::before {
+      content:''; position:absolute;
+      left:0; top:5px; bottom:5px;
+      width:2px; border-radius:2px;
+      background:var(--amber);
+      box-shadow:0 0 8px var(--amber);
+    }
+
+    .ni svg { width:15px; height:15px; opacity:0.65; flex-shrink:0; }
+    .ni.active svg, .ni:hover svg { opacity:1; }
+
+    .ni-badge {
+      margin-left:auto;
+      font-size:10px; font-weight:700;
+      padding:1px 5px; border-radius:20px;
+      font-variant-numeric:tabular-nums;
+    }
+    .ni-badge.red { background:var(--red); color:#0A0A0A; }
+    .ni-badge.amb { background:var(--amber); color:#0A0A0A; }
+
+    .sidebar-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .av {
+      border-radius:50%; display:flex;
+      align-items:center; justify-content:center;
+      font-weight:700; color:white; flex-shrink:0;
+    }
+    .av-30 { width:30px; height:30px; font-size:11px; }
+    .av-22 { width:22px; height:22px; font-size:9px; }
+    .av-amb    { background: linear-gradient(135deg,#D97706,#92400E); }
+    .av-teal   { background: linear-gradient(135deg,#14B8A6,#0F766E); }
+    .av-indigo { background: linear-gradient(135deg,#818CF8,#4338CA); }
+    .av-rose   { background: linear-gradient(135deg,#FB7185,#BE123C); }
+
+    .user-name { font-size:12px; font-weight:500; color:var(--t1); }
+    .user-role { font-size:10px; color:var(--t3); }
+
+    /* ════════════════════
+       MAIN
+    ════════════════════ */
+    .main {
+      flex:1; display:flex;
+      flex-direction:column;
+      overflow:hidden; min-width:0;
+    }
+
+    /* Topbar */
+    .topbar {
+      display:flex; align-items:center;
+      justify-content:space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink:0;
+    }
+
+    .breadcrumb {
+      display:flex; align-items:center; gap:6px;
+      font-size:12px; color:var(--t3);
+    }
+    .breadcrumb span { color:var(--t2); cursor:pointer; }
+    .breadcrumb span:hover { color:var(--t1); }
+    .breadcrumb .sep { color:var(--t3); }
+    .breadcrumb .current { color:var(--t1); font-weight:500; }
+
+    .tb-right { display:flex; align-items:center; gap:6px; }
+
+    .chip {
+      display:flex; align-items:center; gap:5px;
+      padding: 5px 10px; border-radius:7px;
+      border:1px solid var(--border);
+      background:var(--surface-2);
+      font-size:11.5px; color:var(--t2);
+      cursor:pointer; transition:all 0.12s;
+      white-space:nowrap;
+    }
+    .chip:hover { border-color:var(--border-hi); color:var(--t1); }
+    .chip.amber { border-color:rgba(217,119,6,0.28); color:var(--amber); }
+
+    /* Project header */
+    .proj-header {
+      padding: 20px 24px 0;
+      flex-shrink:0;
+    }
+
+    .proj-title-row {
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:16px;
+    }
+
+    .proj-icon {
+      width: 38px; height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(217,119,6,0.3), rgba(217,119,6,0.12));
+      border: 1px solid rgba(217,119,6,0.25);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+
+    .proj-name {
+      font-family:'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--t1);
+    }
+
+    .proj-meta {
+      display:flex; align-items:center; gap:8px;
+      margin-left:auto;
+    }
+
+    /* View switcher */
+    .view-tabs {
+      display:flex; gap:2px;
+      padding-bottom:0;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      flex-shrink:0;
+    }
+
+    .vt {
+      display:flex; align-items:center; gap:6px;
+      padding: 9px 14px;
+      font-size:12.5px; color:var(--t2);
+      cursor:pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.12s;
+      white-space:nowrap;
+    }
+    .vt:hover { color:var(--t1); }
+    .vt.active {
+      color:var(--amber);
+      border-bottom-color: var(--amber);
+      font-weight:500;
+    }
+    .vt svg { width:13px; height:13px; opacity:0.7; }
+    .vt.active svg { opacity:1; }
+
+    /* ── Kanban board ── */
+    .board {
+      flex:1;
+      display:flex;
+      gap:14px;
+      padding: 18px 24px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      align-items: flex-start;
+    }
+
+    .board::-webkit-scrollbar { height:4px; }
+    .board::-webkit-scrollbar-thumb { background:var(--surface-3); border-radius:2px; }
+
+    /* Column */
+    .col {
+      width: 272px;
+      flex-shrink: 0;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:100%;
+      animation: riseIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .col:nth-child(2) { animation-delay: 0.06s; }
+    .col:nth-child(3) { animation-delay: 0.12s; }
+    .col:nth-child(4) { animation-delay: 0.18s; }
+
+    .col-head {
+      display:flex; align-items:center; gap:8px;
+      padding: 0 2px 2px;
+      flex-shrink:0;
+    }
+
+    .col-pip {
+      width: 3px; height: 16px;
+      border-radius: 2px; flex-shrink:0;
+    }
+
+    .col-title {
+      font-size:12px; font-weight:600;
+      color:var(--t1); flex:1;
+    }
+
+    .col-count {
+      font-size:10px; font-weight:700;
+      padding: 1px 6px; border-radius:20px;
+      background:var(--surface-3); color:var(--t3);
+      font-variant-numeric:tabular-nums;
+    }
+
+    .col-more {
+      width:26px; height:26px; border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:background 0.12s;
+      color:var(--t3);
+    }
+    .col-more:hover { background:var(--surface-2); color:var(--t1); }
+
+    .col-cards {
+      display:flex; flex-direction:column;
+      gap:8px; overflow-y:auto; flex:1;
+    }
+    .col-cards::-webkit-scrollbar { display:none; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 13px 11px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, transform 0.12s;
+      position: relative;
+    }
+
+    .card:hover {
+      border-color: var(--border-hi);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display:flex; align-items:center;
+      gap:5px; margin-bottom:8px;
+    }
+
+    .pri-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .pri-dot.hi  { background:var(--red); box-shadow:0 0 5px rgba(248,113,113,0.5); }
+    .pri-dot.med { background:var(--amber); box-shadow:0 0 5px rgba(217,119,6,0.5); }
+    .pri-dot.lo  { background:var(--t3); }
+
+    .pri-label {
+      font-size:10px; font-weight:600;
+      padding:2px 7px; border-radius:5px;
+    }
+    .pri-label.hi  { background:var(--red-dim);    color:var(--red); }
+    .pri-label.med { background:var(--amber-dim);  color:var(--amber); }
+    .pri-label.lo  { background:var(--surface-3);  color:var(--t3); }
+
+    .tag {
+      font-size:10px; font-weight:600;
+      padding:2px 7px; border-radius:5px;
+      background:var(--surface-3); color:var(--t2);
+    }
+    .tag.teal   { background:var(--teal-dim);   color:var(--teal-lt); }
+    .tag.indigo { background:var(--indigo-dim);  color:var(--indigo); }
+    .tag.amber  { background:var(--amber-dim);   color:var(--amber); }
+
+    .ai-flag {
+      margin-left:auto;
+      display:flex; align-items:center; gap:3px;
+      font-size:10px; color:var(--amber); opacity:0.7;
+    }
+
+    .card-title {
+      font-size:13px; font-weight:500;
+      color:var(--t1); line-height:1.45;
+      margin-bottom:10px;
+    }
+
+    .card-meta {
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:10px;
+    }
+
+    .meta-item {
+      display:flex; align-items:center; gap:4px;
+      font-size:11px; color:var(--t3);
+      font-variant-numeric:tabular-nums;
+    }
+    .meta-item svg { width:11px; height:11px; opacity:0.6; }
+    .meta-item.amber { color:var(--amber); }
+    .meta-item.red   { color:var(--red); }
+
+    /* Progress */
+    .card-progress { margin-bottom:10px; }
+
+    .prog-row {
+      display:flex; align-items:center;
+      justify-content:space-between;
+      margin-bottom:5px;
+    }
+    .prog-label { font-size:10.5px; color:var(--t3); font-variant-numeric:tabular-nums; }
+    .prog-label span { color:var(--t1); font-weight:500; }
+
+    .prog-track {
+      height:3px; background:var(--surface-3);
+      border-radius:2px; overflow:hidden;
+    }
+    .prog-fill {
+      height:100%; border-radius:2px;
+      background:linear-gradient(90deg,#C17C2A,#F59E0B);
+    }
+    .prog-fill.teal { background:linear-gradient(90deg,#0D9488,#2DD4BF); }
+    .prog-fill.red  { background:var(--red); }
+
+    /* Card footer */
+    .card-foot {
+      display:flex; align-items:center;
+      justify-content:space-between;
+    }
+
+    .av-stack { display:flex; }
+    .av-stack .av-22 {
+      margin-left:-6px;
+      border: 1.5px solid var(--card);
+      transition: margin 0.12s;
+    }
+    .av-stack .av-22:first-child { margin-left:0; }
+    .card:hover .av-stack .av-22 { margin-left:-4px; }
+
+    .seg-bar {
+      display:flex; gap:2px; align-items:center;
+    }
+    .seg { width:3px; height:10px; border-radius:1.5px; background:var(--amber); opacity:0.25; }
+    .seg.on { opacity:1; }
+    .seg.teal { background:var(--teal-lt); }
+    .seg.red  { background:var(--red); }
+
+    /* Add new */
+    .add-card {
+      display:flex; align-items:center; gap:7px;
+      padding:9px 12px; border-radius:8px;
+      border:1px dashed var(--border-hi);
+      color:var(--t3); font-size:12px;
+      cursor:pointer; transition:all 0.12s;
+      flex-shrink:0;
+    }
+    .add-card:hover { border-color:var(--amber); color:var(--amber); background:var(--amber-dim); }
+
+    @keyframes riseIn {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="ambient-glow"></div>
+  <div class="ambient-grain"></div>
+</div>
+
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5"
+          stroke="#D97706" stroke-width="1.4" fill="rgba(217,119,6,0.06)" stroke-linejoin="round"/>
+        <polygon points="14,7.5 19.5,10.8 19.5,17.2 14,20.5 8.5,17.2 8.5,10.8"
+          fill="rgba(217,119,6,0.14)" stroke="none"/>
+        <circle cx="14" cy="14" r="2.6" fill="#D97706"/>
+      </svg>
+      <span class="logo-wordmark">COLONY</span>
+    </div>
+
+    <nav class="nav">
+      <div class="ni" style="margin-bottom:2px">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l2.5 2.5"/>
+        </svg>
+        Search
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <polygon points="8,1.5 14.5,5.5 14.5,10.5 8,14.5 1.5,10.5 1.5,5.5"/>
+        </svg>
+        Smart Plan
+        <span class="ni-badge amb">New</span>
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="3" width="12" height="10" rx="2"/>
+          <path d="M5 3V2M11 3V2M2 7h12"/>
+        </svg>
+        Templates
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M13 5a5 5 0 11-10 0 5 5 0 0110 0z"/><path d="M8 5v-2M8 14v-1.5M4 13l1-1.5"/>
+        </svg>
+        Notifications
+        <span class="ni-badge red">3</span>
+      </div>
+
+      <div class="nav-group">Workspace</div>
+
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/>
+        </svg>
+        My Work
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="4" width="12" height="9" rx="2"/>
+          <path d="M5 4V3M11 4V3M2 8h12"/>
+        </svg>
+        Inbox
+      </div>
+      <div class="ni active">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="2" width="12" height="12" rx="2.5"/>
+          <path d="M5 8l2 2 4-4"/>
+        </svg>
+        Projects
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="3" width="12" height="10" rx="2"/>
+          <path d="M2 7h12M5 3V1M11 3V1"/>
+        </svg>
+        Sprints
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 11h12M4 7h8M6 3h4"/>
+        </svg>
+        Roadmap
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="6" cy="5.5" r="2.5"/>
+          <path d="M1 13.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"/>
+          <circle cx="11.5" cy="5" r="2"/>
+          <path d="M13 9.5c1.5.3 2.5 1.5 2.5 3"/>
+        </svg>
+        Team
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 12h12M4 8l4-5 4 5M8 7v6"/>
+        </svg>
+        Reports
+      </div>
+      <div class="ni">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="8" cy="8" r="2.5"/>
+          <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M3 13l1.5-1.5M11.5 4.5L13 3"/>
+        </svg>
+        Settings
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="av av-30 av-amb">OA</div>
+      <div>
+        <div class="user-name">Olu Adewale</div>
+        <div class="user-role">Product Designer</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M8 2L3.5 6.5 8 11"/>
+        </svg>
+        <span>Projects</span>
+        <span class="sep">/</span>
+        <span class="current">Mobile App Launch</span>
+      </div>
+      <div class="tb-right">
+        <div class="chip">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="4.5" cy="4.5" r="3"/><path d="M8.5 8.5l1.5 1.5"/>
+          </svg>
+          Filter
+        </div>
+        <div class="chip">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="2" cy="5.5" r="1"/><circle cx="5.5" cy="5.5" r="1"/><circle cx="9" cy="5.5" r="1"/>
+          </svg>
+          Group by
+        </div>
+        <div class="chip amber">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor">
+            <polygon points="5.5,1 10.5,10.5 0.5,10.5"/>
+          </svg>
+          Smart Plan
+        </div>
+      </div>
+    </div>
+
+    <!-- Project header -->
+    <div class="proj-header">
+      <div class="proj-title-row">
+        <div class="proj-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <polygon points="10,2 17,5.5 17,14.5 10,18 3,14.5 3,5.5" fill="rgba(217,119,6,0.3)" stroke="#D97706" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="10" cy="10" r="2" fill="#D97706"/>
+          </svg>
+        </div>
+        <div class="proj-name">Mobile App Launch</div>
+        <div class="proj-meta">
+          <div class="chip">Week 3 of 8</div>
+          <div class="chip" style="color:var(--teal-lt); border-color:rgba(45,212,191,0.22);">58% complete</div>
+          <div class="chip">
+            <div style="display:flex; gap:-4px;">
+              <div class="av av-22 av-amb" style="border:1.5px solid var(--surface)">OA</div>
+              <div class="av av-22 av-teal" style="border:1.5px solid var(--surface); margin-left:-6px">MA</div>
+              <div class="av av-22 av-indigo" style="border:1.5px solid var(--surface); margin-left:-6px">TF</div>
+              <div class="av av-22 av-rose" style="border:1.5px solid var(--surface); margin-left:-6px">JO</div>
+            </div>
+            4 members
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View tabs -->
+    <div class="view-tabs">
+      <div class="vt active">
+        <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="4.5" height="11" rx="1.5"/>
+          <rect x="7.5" y="1" width="4.5" height="7" rx="1.5"/>
+        </svg>
+        Board
+      </div>
+      <div class="vt">
+        <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 4h9M2 7h7M2 10h9"/>
+        </svg>
+        List
+      </div>
+      <div class="vt">
+        <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="1" y="2" width="11" height="9" rx="1.5"/>
+          <path d="M1 5.5h11M4.5 2v9"/>
+        </svg>
+        Timeline
+      </div>
+      <div class="vt">
+        <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="1" y="1" width="11" height="11" rx="1.5"/>
+          <path d="M1 5h11M1 9h11M5 1v11M9 1v11"/>
+        </svg>
+        Table
+      </div>
+    </div>
+
+    <!-- ── Board ── -->
+    <div class="board">
+
+      <!-- TO DO -->
+      <div class="col">
+        <div class="col-head">
+          <div class="col-pip" style="background:var(--t3)"></div>
+          <div class="col-title">To Do</div>
+          <div class="col-count">4</div>
+          <div class="col-more">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="7" cy="3" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="7" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="11" r="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="col-cards">
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot hi"></div>
+              <div class="pri-label hi">High</div>
+              <div class="tag teal">Design</div>
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><polygon points="4,0 8,8 0,8"/></svg>
+                AI
+              </div>
+            </div>
+            <div class="card-title">Onboarding flow wireframes — all 5 screens</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                2 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                5
+              </div>
+              <div class="meta-item amber">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                Today
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>0</span> / 5 done</div>
+                <div class="prog-label">0%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:0%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-amb">OA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot med"></div>
+              <div class="pri-label med">Med</div>
+              <div class="tag indigo">Dev</div>
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><polygon points="4,0 8,8 0,8"/></svg>
+                AI
+              </div>
+            </div>
+            <div class="card-title">Set up push notification service — iOS &amp; Android</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                3 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                2
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                3 days
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>0</span> / 3 done</div>
+                <div class="prog-label">0%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:0%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+                <div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-teal">MA</div>
+                <div class="av av-22 av-indigo">TF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot lo"></div>
+              <div class="pri-label lo">Low</div>
+              <div class="tag amber">PM</div>
+            </div>
+            <div class="card-title">Define app store listing copy &amp; screenshots brief</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                5 days
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>0</span> / 2 done</div>
+                <div class="prog-label">0%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:0%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-rose">JO</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="add-card">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M6 2v8M2 6h8"/>
+          </svg>
+          Add task
+        </div>
+      </div>
+
+      <!-- IN PROGRESS -->
+      <div class="col">
+        <div class="col-head">
+          <div class="col-pip" style="background:var(--amber)"></div>
+          <div class="col-title">In Progress</div>
+          <div class="col-count">3</div>
+          <div class="col-more">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="7" cy="3" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="7" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="11" r="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="col-cards">
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot hi"></div>
+              <div class="pri-label hi">High</div>
+              <div class="tag indigo">Dev</div>
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><polygon points="4,0 8,8 0,8"/></svg>
+                AI
+              </div>
+            </div>
+            <div class="card-title">API authentication — JWT token &amp; refresh flow</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                4 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                8
+              </div>
+              <div class="meta-item amber">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                Today
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>2</span> / 4 done</div>
+                <div class="prog-label">50%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:50%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg on"></div><div class="seg on"></div><div class="seg"></div>
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-teal">MA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot med"></div>
+              <div class="pri-label med">Med</div>
+              <div class="tag teal">Design</div>
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><polygon points="4,0 8,8 0,8"/></svg>
+                AI
+              </div>
+            </div>
+            <div class="card-title">Design system — button, input &amp; card components</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                3 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                3
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                2 days
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>7</span> / 12 done</div>
+                <div class="prog-label">58%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:58%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg on"></div><div class="seg on"></div><div class="seg on"></div>
+                <div class="seg on"></div><div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-amb">OA</div>
+                <div class="av av-22 av-indigo">TF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot hi" style="background:var(--red)"></div>
+              <div class="pri-label hi">Overdue</div>
+              <div class="tag amber">Research</div>
+            </div>
+            <div class="card-title">User research synthesis — competitive landscape</div>
+            <div class="card-meta">
+              <div class="meta-item red">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v3l1.5 1.5"/></svg>
+                2 days late
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                4
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>3</span> / 6 done</div>
+                <div class="prog-label">50%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill red" style="width:50%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg on red"></div><div class="seg on red"></div><div class="seg on red"></div>
+                <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-amb">OA</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="add-card">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M6 2v8M2 6h8"/>
+          </svg>
+          Add task
+        </div>
+      </div>
+
+      <!-- IN REVIEW -->
+      <div class="col">
+        <div class="col-head">
+          <div class="col-pip" style="background:var(--indigo)"></div>
+          <div class="col-title">In Review</div>
+          <div class="col-count">2</div>
+          <div class="col-more">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="7" cy="3" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="7" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="11" r="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="col-cards">
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot med"></div>
+              <div class="pri-label med">Med</div>
+              <div class="tag teal">Design</div>
+            </div>
+            <div class="card-title">Navigation redesign — sidebar &amp; top bar system</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                5 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                12
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>5</span> / 5 done</div>
+                <div class="prog-label">100%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill teal" style="width:100%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg on teal"></div><div class="seg on teal"></div><div class="seg on teal"></div>
+                <div class="seg on teal"></div><div class="seg on teal"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-amb">OA</div>
+                <div class="av av-22 av-rose">JO</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot lo"></div>
+              <div class="pri-label lo">Low</div>
+              <div class="tag indigo">Dev</div>
+            </div>
+            <div class="card-title">Sprint board — card states &amp; drag-drop interaction</div>
+            <div class="card-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10V4a2 2 0 012-2h4a2 2 0 012 2v6"/><path d="M1 10h10"/><path d="M5 10V7h2v3"/></svg>
+                3 subtasks
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2H2a1 1 0 00-1 1v5a1 1 0 001 1h3l2 2 2-2h1a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+                6
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-row">
+                <div class="prog-label"><span>3</span> / 3 done</div>
+                <div class="prog-label">100%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill teal" style="width:100%"></div></div>
+            </div>
+            <div class="card-foot">
+              <div class="seg-bar">
+                <div class="seg on teal"></div><div class="seg on teal"></div><div class="seg on teal"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-indigo">TF</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="add-card">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M6 2v8M2 6h8"/>
+          </svg>
+          Add task
+        </div>
+      </div>
+
+      <!-- DONE -->
+      <div class="col">
+        <div class="col-head">
+          <div class="col-pip" style="background:var(--teal-lt)"></div>
+          <div class="col-title">Done</div>
+          <div class="col-count">14</div>
+          <div class="col-more">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="7" cy="3" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="7" r="0.8" fill="currentColor"/>
+              <circle cx="7" cy="11" r="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="col-cards" style="opacity:0.55">
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot" style="background:var(--teal)"></div>
+              <div class="tag teal">Design</div>
+            </div>
+            <div class="card-title" style="color:var(--t2)">Brand colour tokens — dark mode complete</div>
+            <div class="card-meta">
+              <div class="meta-item" style="color:var(--teal-lt)">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6l3 3 5-5"/></svg>
+                Shipped Apr 14
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-track"><div class="prog-fill teal" style="width:100%"></div></div>
+            </div>
+            <div class="card-foot" style="margin-top:8px">
+              <div class="seg-bar">
+                <div class="seg on teal"></div><div class="seg on teal"></div><div class="seg on teal"></div>
+                <div class="seg on teal"></div><div class="seg on teal"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-amb">OA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div class="pri-dot" style="background:var(--teal)"></div>
+              <div class="tag indigo">Dev</div>
+            </div>
+            <div class="card-title" style="color:var(--t2)">Project scaffold — Next.js + API routes</div>
+            <div class="card-meta">
+              <div class="meta-item" style="color:var(--teal-lt)">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6l3 3 5-5"/></svg>
+                Shipped Apr 12
+              </div>
+            </div>
+            <div class="card-progress">
+              <div class="prog-track"><div class="prog-fill teal" style="width:100%"></div></div>
+            </div>
+            <div class="card-foot" style="margin-top:8px">
+              <div class="seg-bar">
+                <div class="seg on teal"></div><div class="seg on teal"></div><div class="seg on teal"></div>
+              </div>
+              <div class="av-stack">
+                <div class="av av-22 av-teal">MA</div>
+                <div class="av av-22 av-indigo">TF</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /board -->
+  </main>
+</div>
+
+</body>
+</html>

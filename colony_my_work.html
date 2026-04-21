@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colony — My Work</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --canvas:       #0A0A0A;
+      --surface:      #111113;
+      --surface-2:    #17171A;
+      --surface-3:    #1F1F23;
+      --border:       rgba(255,255,255,0.055);
+      --border-hi:    rgba(255,255,255,0.10);
+      --amber:        #D97706;
+      --amber-lt:     #F59E0B;
+      --amber-dim:    rgba(217,119,6,0.10);
+      --amber-glow:   rgba(217,119,6,0.07);
+      --teal:         #0D9488;
+      --teal-lt:      #2DD4BF;
+      --teal-dim:     rgba(13,148,136,0.12);
+      --red:          #F87171;
+      --red-dim:      rgba(248,113,113,0.10);
+      --t1:           #F0EDED;
+      --t2:           #888;
+      --t3:           #444;
+      --sidebar-w:    228px;
+      --rail-w:       268px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--canvas);
+      color: var(--t1);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Ambient atmosphere ── */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-glow {
+      position: absolute;
+      top: -180px;
+      left: calc(var(--sidebar-w) + 40%);
+      transform: translateX(-50%);
+      width: 700px;
+      height: 500px;
+      background: radial-gradient(ellipse at center,
+        rgba(217,119,6,0.055) 0%,
+        rgba(217,119,6,0.02) 40%,
+        transparent 70%);
+    }
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    /* ── Layout ── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ════════════════════════
+       SIDEBAR
+    ════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: rgba(12,12,14,0.98);
+      padding: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 18px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Hex hive mark */
+    .hive-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .logo-wordmark {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      color: var(--t1);
+    }
+
+    .nav {
+      flex: 1;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      overflow-y: auto;
+    }
+
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--t3);
+      padding: 14px 8px 5px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--t2);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 400;
+      transition: background 0.12s, color 0.12s;
+      position: relative;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--t1);
+    }
+
+    .nav-item.active {
+      background: var(--amber-dim);
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 5px; bottom: 5px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .nav-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+
+    .nav-item.active .nav-ico,
+    .nav-item:hover .nav-ico { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 20px;
+      background: var(--red);
+      color: var(--canvas);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.a { background: var(--amber); color: var(--canvas); }
+
+    /* User slot */
+    .sidebar-foot {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .av {
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      color: white;
+    }
+    .av-lg { width: 30px; height: 30px; font-size: 11px; background: linear-gradient(135deg,#C17C2A,#7C4D1A); }
+    .av-sm { width: 24px; height: 24px; font-size: 10px; }
+    .av-amber { background: linear-gradient(135deg,#D97706,#92400E); }
+    .av-teal  { background: linear-gradient(135deg,#14B8A6,#0F766E); }
+    .av-indigo{ background: linear-gradient(135deg,#818CF8,#4338CA); }
+    .av-rose  { background: linear-gradient(135deg,#FB7185,#BE123C); }
+
+    .user-info { flex:1; min-width:0; }
+    .user-name { font-size:12px; font-weight:500; color:var(--t1); }
+    .user-role { font-size:11px; color:var(--t3); }
+
+    /* ════════════════════════
+       MAIN
+    ════════════════════════ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 26px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .topbar-greeting {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    .topbar-sub {
+      font-size: 11.5px;
+      color: var(--t3);
+      margin-top: 1px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 11.5px;
+      color: var(--t2);
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--border-hi); color: var(--t1); }
+    .chip.amber { border-color: rgba(217,119,6,0.28); color: var(--amber); }
+    .chip.amber:hover { border-color: var(--amber); }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--teal-lt);
+      box-shadow: 0 0 5px var(--teal-lt);
+    }
+
+    /* Feed + Rail */
+    .content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feed::-webkit-scrollbar { width: 3px; }
+    .feed::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+
+    /* ── Smart Plan card ── */
+    .smart-plan {
+      border-radius: 11px;
+      border: 1px solid rgba(217,119,6,0.22);
+      background: linear-gradient(135deg,
+        rgba(217,119,6,0.07) 0%,
+        rgba(217,119,6,0.03) 60%,
+        rgba(13,148,136,0.02) 100%);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      animation: riseIn 0.45s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .smart-plan::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(217,119,6,0.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .sp-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sp-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(217,119,6,0.12);
+      border: 1px solid rgba(217,119,6,0.2);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .pulse-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulseDot 2.2s ease infinite;
+    }
+
+    @keyframes pulseDot {
+      0%,100% { opacity:1; transform:scale(1); box-shadow: 0 0 0 0 rgba(217,119,6,0.5); }
+      50%      { opacity:0.6; transform:scale(0.8); box-shadow: 0 0 0 4px rgba(217,119,6,0); }
+    }
+
+    .sp-dismiss {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--t3);
+      cursor: pointer;
+      transition: color 0.12s;
+    }
+    .sp-dismiss:hover { color: var(--t2); }
+
+    .sp-body {
+      font-size: 13px;
+      color: var(--t2);
+      line-height: 1.65;
+    }
+    .sp-body strong { color: var(--t1); font-weight: 500; }
+
+    .sp-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.12s;
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: #0A0A0A;
+    }
+    .btn-amber:hover { background: var(--amber-lt); }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--t2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--t1); border-color: var(--border-hi); }
+
+    /* ── Sprint card ── */
+    .sprint-card {
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 18px;
+      animation: riseIn 0.45s 0.07s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .sprint-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sprint-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 3px;
+    }
+
+    .sprint-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    .sprint-meta {
+      text-align: right;
+      font-size: 11px;
+      color: var(--t3);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.7;
+    }
+
+    .sprint-stats {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .stat { }
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .stat-val.teal  { color: var(--teal-lt); }
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.red   { color: var(--red); }
+    .stat-val.dim   { color: var(--t3); }
+    .stat-lbl { font-size: 10px; color: var(--t3); margin-top: 3px; }
+
+    .prog-track {
+      height: 2.5px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #C17C2A 0%, #F59E0B 100%);
+      transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .prog-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--t3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Task sections ── */
+    .task-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      animation: riseIn 0.45s 0.14s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .block-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--t3);
+    }
+
+    .count-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .count-pill.red    { background: var(--red-dim);   color: var(--red); }
+    .count-pill.amber  { background: var(--amber-dim); color: var(--amber); }
+    .count-pill.muted  { background: var(--surface-2); color: var(--t3); }
+    .count-pill.teal   { background: var(--teal-dim);  color: var(--teal-lt); }
+
+    /* ── Task row ── */
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-row::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 5px; bottom: 5px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--amber);
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    .task-row:hover {
+      background: var(--surface-2);
+      border-color: var(--border-hi);
+    }
+
+    .task-row:hover::before { opacity: 1; }
+    .task-row.overdue::before { background: var(--red); }
+    .task-row.done { opacity: 0.55; }
+    .task-row.done::before { background: var(--teal); }
+
+    .status-ring {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-hi);
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color 0.12s;
+      position: relative;
+    }
+    .status-ring:hover { border-color: var(--teal); }
+    .status-ring.checked {
+      background: var(--teal);
+      border-color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-ring.checked::after {
+      content: '';
+      width: 6px; height: 4px;
+      border-left: 1.5px solid white;
+      border-bottom: 1.5px solid white;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .task-title {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--t1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .task-title.done {
+      color: var(--t3);
+      text-decoration: line-through;
+      text-decoration-color: var(--t3);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .proj-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--t3);
+      background: var(--surface-3);
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .proj-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+    }
+
+    .due {
+      font-size: 11px;
+      color: var(--t3);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .due.red   { color: var(--red); }
+    .due.amber { color: var(--amber); }
+    .due.teal  { color: var(--teal-lt); }
+
+    .pri {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .pri.hi  { background: var(--red-dim);   color: var(--red); }
+    .pri.med { background: var(--amber-dim); color: var(--amber); }
+    .pri.lo  { background: var(--surface-3); color: var(--t3); }
+
+    .ai-flag {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--amber);
+      opacity: 0.75;
+      white-space: nowrap;
+    }
+
+    /* ════════════════════════
+       RIGHT RAIL
+    ════════════════════════ */
+    .rail {
+      width: var(--rail-w);
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      padding: 22px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rail::-webkit-scrollbar { display: none; }
+
+    .rail-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 10px;
+    }
+
+    /* Health card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      animation: riseIn 0.45s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .health-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .health-score {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1;
+    }
+
+    .health-lbl { font-size: 11px; color: var(--t3); margin-top: 3px; }
+
+    .health-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(217,119,6,0.18);
+    }
+    .health-tag.ok { background: var(--teal-dim); color: var(--teal-lt); border-color: rgba(45,212,191,0.18); }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-lbl { color: var(--t3); }
+    .metric-val { color: var(--t1); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .metric-val.amber { color: var(--amber); }
+    .metric-val.red   { color: var(--red); }
+    .metric-val.teal  { color: var(--teal-lt); }
+
+    /* Team workload */
+    .member {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .member:last-child { margin-bottom: 0; }
+
+    .member-info { flex:1; min-width:0; }
+    .member-name { font-size:12px; color:var(--t1); font-weight:400; }
+    .member-role { font-size:10px; color:var(--t3); margin-top:1px; }
+
+    .load-wrap { display:flex; align-items:center; gap:6px; }
+    .load-track {
+      width: 56px; height: 3px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .load-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--amber);
+    }
+    .load-fill.over { background: var(--red); }
+    .load-fill.ok   { background: var(--teal); }
+
+    .load-pct {
+      font-size: 10.5px;
+      color: var(--t3);
+      font-variant-numeric: tabular-nums;
+      width: 26px;
+      text-align: right;
+    }
+    .load-pct.over { color: var(--red); }
+
+    /* Add task */
+    .add-task-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 7px;
+      border: 1px dashed var(--border-hi);
+      background: transparent;
+      color: var(--t3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .add-task-btn:hover { color: var(--t1); border-color: var(--amber); background: var(--amber-dim); }
+
+    /* ── Animations ── */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="ambient-glow"></div>
+  <div class="ambient-grain"></div>
+</div>
+
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <!-- Hive hexagon mark -->
+      <svg class="hive-mark" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="15,2.5 25.5,8.5 25.5,20.5 15,26.5 4.5,20.5 4.5,8.5"
+          fill="none" stroke="#D97706" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="15,8 20.5,11.5 20.5,18.5 15,22 9.5,18.5 9.5,11.5"
+          fill="rgba(217,119,6,0.12)" stroke="none"/>
+        <circle cx="15" cy="15" r="2.8" fill="#D97706"/>
+        <circle cx="15" cy="15" r="2.8" fill="#D97706" opacity="0.4" r="5"/>
+      </svg>
+      <span class="logo-wordmark">COLONY</span>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group-label">Work</div>
+
+      <div class="nav-item active">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/>
+          <rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/>
+        </svg>
+        My Work
+      </div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 5h12M2 8h8M2 11h10"/>
+        </svg>
+        Tasks
+        <span class="nav-badge">3</span>
+      </div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="2" width="12" height="12" rx="2.5"/>
+          <path d="M5 8l2 2 4-4"/>
+        </svg>
+        Projects
+      </div>
+
+      <div class="nav-group-label">Planning</div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M3 4h10M3 8h7M3 12h9"/>
+          <circle cx="13" cy="12" r="2.5" fill="none"/>
+        </svg>
+        Sprints
+        <span class="nav-badge a">1</span>
+      </div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <polygon points="8,1.5 14.5,5.5 14.5,10.5 8,14.5 1.5,10.5 1.5,5.5"/>
+        </svg>
+        Smart Plan
+      </div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 12h12M4 8h8M6 4h4"/>
+        </svg>
+        Roadmap
+      </div>
+
+      <div class="nav-group-label">Team</div>
+
+      <div class="nav-item">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="6" cy="5.5" r="2.5"/>
+          <path d="M1 13.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"/>
+          <circle cx="11.5" cy="5" r="2"/>
+          <path d="M13 9.5c1.5.3 2.5 1.5 2.5 3"/>
+        </svg>
+        Team
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="av av-lg">OA</div>
+      <div class="user-info">
+        <div class="user-name">Olu Adewale</div>
+        <div class="user-role">Product Designer</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-greeting">Good morning, Olu</div>
+        <div class="topbar-sub">Monday, 20 April 2026 &nbsp;·&nbsp; Your colony has 3 tasks waiting</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="chip">
+          <div class="status-dot"></div>
+          Mobile App Launch
+        </div>
+        <div class="chip">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="4.5" cy="4.5" r="3.5"/><path d="M9 9l1.5 1.5"/>
+          </svg>
+          Search
+        </div>
+        <div class="chip amber">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <rect x="1" y="1" width="9" height="7" rx="1.5"/>
+            <path d="M3.5 9.5h4"/>
+          </svg>
+          Cmd + K
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="feed">
+
+        <!-- Smart Plan -->
+        <div class="smart-plan">
+          <div class="sp-head">
+            <div class="sp-pill">
+              <div class="pulse-dot"></div>
+              Colony AI
+            </div>
+            <span class="sp-dismiss">Dismiss</span>
+          </div>
+          <div class="sp-body">
+            You have <strong>3 tasks due today</strong> and Maya is at <strong>96% capacity</strong> — she may need support on the auth endpoints. I recommend starting with the <strong>Onboarding Flow Wireframes</strong>; it's blocking 2 downstream tasks in this sprint and only you can unblock it.
+          </div>
+          <div class="sp-actions">
+            <button class="btn btn-amber">
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <polygon points="8,1.5 14.5,5.5 14.5,10.5 8,14.5 1.5,10.5 1.5,5.5" transform="scale(0.7)"/>
+              </svg>
+              View plan
+            </button>
+            <button class="btn btn-ghost">See full sprint</button>
+          </div>
+        </div>
+
+        <!-- Sprint progress -->
+        <div class="sprint-card">
+          <div class="sprint-top">
+            <div>
+              <div class="sprint-eyebrow">Active Sprint</div>
+              <div class="sprint-name">Mobile App Launch</div>
+            </div>
+            <div class="sprint-meta">
+              <div>Week 3 of 8</div>
+              <div>5 days remaining</div>
+            </div>
+          </div>
+          <div class="sprint-stats">
+            <div class="stat">
+              <div class="stat-val teal">14</div>
+              <div class="stat-lbl">Completed</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val amber">7</div>
+              <div class="stat-lbl">In progress</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val red">3</div>
+              <div class="stat-lbl">Overdue</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val dim">6</div>
+              <div class="stat-lbl">Remaining</div>
+            </div>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" style="width:58%"></div>
+          </div>
+          <div class="prog-labels">
+            <span>Sprint progress</span>
+            <span>58% &nbsp;·&nbsp; on track</span>
+          </div>
+        </div>
+
+        <!-- Overdue -->
+        <div class="task-block">
+          <div class="block-head">
+            <div class="block-title">Overdue</div>
+            <div class="count-pill red">1</div>
+          </div>
+
+          <div class="task-row overdue">
+            <div class="status-ring"></div>
+            <div class="task-title">User research synthesis — competitive analysis</div>
+            <div class="task-meta">
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#F59E0B"></div>
+                Mobile App
+              </div>
+              <div class="due red">2 days late</div>
+              <div class="pri hi">High</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today -->
+        <div class="task-block">
+          <div class="block-head">
+            <div class="block-title">Today</div>
+            <div class="count-pill amber">3</div>
+          </div>
+
+          <div class="task-row">
+            <div class="status-ring"></div>
+            <div class="task-title">Onboarding flow wireframes — all 5 screens</div>
+            <div class="task-meta">
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor">
+                  <polygon points="4,0 8,8 0,8"/>
+                </svg>
+                AI assigned
+              </div>
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#F59E0B"></div>
+                Mobile App
+              </div>
+              <div class="due amber">Today</div>
+              <div class="pri hi">High</div>
+            </div>
+          </div>
+
+          <div class="task-row">
+            <div class="status-ring"></div>
+            <div class="task-title">Design system — button component states &amp; variants</div>
+            <div class="task-meta">
+              <div class="ai-flag">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor">
+                  <polygon points="4,0 8,8 0,8"/>
+                </svg>
+                AI assigned
+              </div>
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#2DD4BF"></div>
+                Colony DS
+              </div>
+              <div class="due">Today</div>
+              <div class="pri med">Med</div>
+            </div>
+          </div>
+
+          <div class="task-row">
+            <div class="status-ring"></div>
+            <div class="task-title">Review API spec with Maya — auth &amp; session endpoints</div>
+            <div class="task-meta">
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#F59E0B"></div>
+                Mobile App
+              </div>
+              <div class="due">Today · 3 pm</div>
+              <div class="pri lo">Low</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In review -->
+        <div class="task-block">
+          <div class="block-head">
+            <div class="block-title">In Review</div>
+            <div class="count-pill teal">2</div>
+          </div>
+
+          <div class="task-row done">
+            <div class="status-ring checked"></div>
+            <div class="task-title done">Navigation redesign — sidebar, top bar, breadcrumbs</div>
+            <div class="task-meta">
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#2DD4BF"></div>
+                Colony DS
+              </div>
+              <div class="due teal">In review</div>
+            </div>
+          </div>
+
+          <div class="task-row done">
+            <div class="status-ring checked"></div>
+            <div class="task-title done">Sprint board — card component &amp; status transitions</div>
+            <div class="task-meta">
+              <div class="proj-chip">
+                <div class="proj-dot" style="background:#F59E0B"></div>
+                Mobile App
+              </div>
+              <div class="due teal">In review</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /feed -->
+
+      <!-- ══ RIGHT RAIL ══ -->
+      <div class="rail">
+
+        <!-- Sprint health -->
+        <div class="card">
+          <div class="rail-label">Sprint Health</div>
+          <div class="health-top">
+            <div>
+              <div class="health-score">72%</div>
+              <div class="health-lbl">Velocity score</div>
+            </div>
+            <div class="health-tag">At risk</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-lbl">Tasks done</div>
+            <div class="metric-val">14 / 30</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-lbl">Days left</div>
+            <div class="metric-val">5</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-lbl">Overdue</div>
+            <div class="metric-val red">3</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-lbl">Blocked</div>
+            <div class="metric-val amber">2</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-lbl">AI confidence</div>
+            <div class="metric-val teal">Moderate</div>
+          </div>
+        </div>
+
+        <!-- Team workload -->
+        <div class="card" style="animation-delay:0.15s">
+          <div class="rail-label">Team Workload</div>
+
+          <div class="member">
+            <div class="av av-sm av-amber">OA</div>
+            <div class="member-info">
+              <div class="member-name">Olu (You)</div>
+              <div class="member-role">Designer</div>
+            </div>
+            <div class="load-wrap">
+              <div class="load-track"><div class="load-fill" style="width:85%"></div></div>
+              <div class="load-pct">85%</div>
+            </div>
+          </div>
+
+          <div class="member">
+            <div class="av av-sm av-teal">MA</div>
+            <div class="member-info">
+              <div class="member-name">Maya A.</div>
+              <div class="member-role">Lead Dev</div>
+            </div>
+            <div class="load-wrap">
+              <div class="load-track"><div class="load-fill over" style="width:100%"></div></div>
+              <div class="load-pct over">96%</div>
+            </div>
+          </div>
+
+          <div class="member">
+            <div class="av av-sm av-indigo">TF</div>
+            <div class="member-info">
+              <div class="member-name">Tolu F.</div>
+              <div class="member-role">Frontend Dev</div>
+            </div>
+            <div class="load-wrap">
+              <div class="load-track"><div class="load-fill ok" style="width:65%"></div></div>
+              <div class="load-pct">65%</div>
+            </div>
+          </div>
+
+          <div class="member">
+            <div class="av av-sm av-rose">JO</div>
+            <div class="member-info">
+              <div class="member-name">James O.</div>
+              <div class="member-role">PM</div>
+            </div>
+            <div class="load-wrap">
+              <div class="load-track"><div class="load-fill" style="width:78%"></div></div>
+              <div class="load-pct">78%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add task -->
+        <button class="add-task-btn">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M6 2v8M2 6h8"/>
+          </svg>
+          Add task manually
+        </button>
+
+      </div><!-- /rail -->
+    </div><!-- /content -->
+  </main>
+
+</div>
+
+</body>
+</html>
