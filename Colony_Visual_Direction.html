@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — Visual Direction & Development</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ─── 16:9 PAGE SIZE ─── */
+@page {
+  size: 338.67mm 190.5mm;
+  margin: 0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Syne', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+
+/* ─── GLOBAL ─── */
+.slide {
+  width: 100vw;
+  height: 56.25vw;
+  min-height: unset;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  break-after: page;
+  page-break-after: always;
+}
+
+@media print {
+  .slide {
+    width: 338.67mm;
+    height: 190.5mm;
+  }
+  .collage-slide {
+    height: 190.5mm !important;
+  }
+}
+.mono { font-family: 'DM Mono', monospace; }
+.label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.35; }
+.amber { color: #C9892A; }
+
+/* ═══════════════════════════════
+   SLIDE 1 — COVER
+═══════════════════════════════ */
+.cover {
+  background: #000;
+  padding: 64px 72px;
+  justify-content: space-between;
+}
+.cover-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.cover-wordmark {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cover-submitted {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  opacity: 0.35;
+  letter-spacing: 0.12em;
+  text-align: right;
+  line-height: 1.8;
+}
+.cover-hero {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 48px 0 32px;
+}
+.cover-hero h1 {
+  font-size: clamp(64px, 9.5vw, 128px);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.cover-hero h1 .line2 { color: #C9892A; }
+.cover-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+.meta-block .meta-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.3; margin-bottom: 5px; }
+.meta-block .meta-val { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.cover-desc {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  line-height: 1.85;
+  opacity: 0.4;
+  max-width: 320px;
+  margin-top: 12px;
+}
+
+/* ═══════════════════════════════
+   SLIDE 2 — BRIEF
+═══════════════════════════════ */
+.brief-slide {
+  background: #fff;
+  color: #111;
+  padding: 80px 72px;
+  justify-content: center;
+}
+.brief-pre {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.3;
+  margin-bottom: 40px;
+}
+.brief-body {
+  font-size: clamp(22px, 2.8vw, 38px);
+  font-weight: 500;
+  line-height: 1.45;
+  max-width: 880px;
+  color: #111;
+}
+.brief-body strong { font-weight: 800; }
+
+/* ═══════════════════════════════
+   SLIDE 3 — RESEARCH
+═══════════════════════════════ */
+.research-slide {
+  background: #0a0a0a;
+  padding: 64px 72px;
+  justify-content: space-between;
+}
+.slide-header { margin-bottom: 48px; }
+.slide-pre { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.25; margin-bottom: 14px; }
+.slide-h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.research-block { margin-bottom: 32px; }
+.res-heading { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.res-body { font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.85; opacity: 0.5; }
+.res-num { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.15em; opacity: 0.25; text-transform: uppercase; margin-bottom: 6px; }
+.slide-footer { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.2; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 20px; margin-top: auto; color: #fff; }
+.light-footer { border-color: rgba(0,0,0,0.08); color: #111; }
+
+/* ═══════════════════════════════
+   SLIDE 4 — STRATEGY
+═══════════════════════════════ */
+.strategy-slide {
+  background: #fff;
+  color: #111;
+  padding: 64px 72px;
+  justify-content: space-between;
+}
+.strategy-intro { max-width: 560px; font-family: 'DM Mono', monospace; font-size: 12px; line-height: 1.9; opacity: 0.6; margin-top: 24px; }
+.strategy-dirs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 48px; }
+.dir-card { padding: 28px 24px; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; }
+.dir-card-num { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.3; margin-bottom: 10px; }
+.dir-card-name { font-size: 18px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+.dir-card-body { font-family: 'DM Mono', monospace; font-size: 10px; line-height: 1.75; opacity: 0.5; }
+
+/* ═══════════════════════════════
+   SLIDE 5 — VD BREAK
+═══════════════════════════════ */
+.vd-break {
+  background: #000;
+  justify-content: flex-end;
+  padding: 80px 72px;
+}
+.vd-break-pre { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.3; margin-bottom: 20px; }
+.vd-break h2 {
+  font-size: clamp(64px, 10vw, 140px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  line-height: 0.87;
+}
+
+/* ═══════════════════════════════
+   DIRECTION BRIEF SLIDES
+═══════════════════════════════ */
+.dir-brief-slide {
+  padding: 64px 72px;
+  justify-content: space-between;
+}
+.dir-brief-slide.dark-bg { background: #0a0a0a; color: #fff; }
+.dir-brief-slide.light-bg { background: #f7f7f7; color: #111; }
+
+.dir-header { margin-bottom: 40px; }
+.dir-num { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.3; margin-bottom: 12px; }
+.dir-title {
+  font-size: clamp(48px, 6.5vw, 88px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+.dir-title span { color: #C9892A; }
+
+.dir-content { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.dir-section-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.3; margin-bottom: 12px; }
+.dir-section-body { font-family: 'DM Mono', monospace; font-size: 11.5px; line-height: 1.85; opacity: 0.65; margin-bottom: 28px; }
+
+.dir-direction-block { padding: 20px 22px; border-left: 2px solid #C9892A; margin-top: 8px; }
+.dir-direction-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: #C9892A; margin-bottom: 10px; }
+.dir-direction-body { font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.85; opacity: 0.7; }
+
+.light-bg .dir-section-body { opacity: 0.6; color: #111; }
+.light-bg .dir-direction-body { color: #333; }
+
+/* ═══════════════════════════════
+   COLLAGE SLIDES — full bleed images
+═══════════════════════════════ */
+.collage-slide {
+  padding: 0;
+  height: 56.25vw;
+  min-height: unset;
+}
+
+/* Collage A: 2 rows × 3 cols, top-left spans 2 rows */
+.collage-a {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  min-height: 100vh;
+  background: #111;
+}
+/* Collage B: 1 big hero left + 2×2 right */
+.collage-b {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  min-height: 100vh;
+  background: #000;
+}
+/* Collage C: 3 top + 2 bottom */
+.collage-c {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  min-height: 100vh;
+  background: #060810;
+}
+/* Collage D: 2 big + 3 small */
+.collage-d {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1.2fr 1fr;
+  gap: 3px;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.col-cell {
+  position: relative;
+  overflow: hidden;
+}
+.col-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.col-cell .cap {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  background: rgba(0,0,0,0.55);
+  color: rgba(255,255,255,0.7);
+  padding: 3px 9px;
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+.col-cell .col-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, rgba(0,0,0,0.25) 100%);
+  pointer-events: none;
+}
+.span-row { grid-row: span 2; }
+.span-col { grid-column: span 2; }
+.span-col3 { grid-column: span 3; }
+
+/* ═══════════════════════════════
+   CLOSING SLIDE
+═══════════════════════════════ */
+.close-slide {
+  background: #000;
+  padding: 80px 72px;
+  justify-content: space-between;
+}
+.close-thanks {
+  font-size: clamp(56px, 8vw, 110px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+.close-thanks span { color: #C9892A; }
+.close-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 32px;
+}
+.close-info .ci-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.25; margin-bottom: 6px; }
+.close-info .ci-val { font-family: 'DM Mono', monospace; font-size: 11px; opacity: 0.6; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     PAGE 1 — COVER
+════════════════════════════════════════ -->
+<section class="slide cover">
+  <div class="cover-top">
+    <div class="cover-wordmark">Colony</div>
+    <div class="cover-submitted">
+      SUBMITTED BY<br>
+      The Coast Holdings LLC<br>
+      theoluwanifemi@gmail.com
+    </div>
+  </div>
+
+  <div class="cover-hero">
+    <h1>
+      Visual<br>
+      <span class="line2">Direction</span><br>
+      &amp; Development
+    </h1>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="meta-block">
+      <div class="meta-label">Client Name</div>
+      <div class="meta-val">Colony Manager</div>
+      <div class="cover-desc">This document serves as a visual blueprint outlining the creative vision and design principles that will shape Colony's product identity.</div>
+    </div>
+    <div class="meta-block">
+      <div class="meta-label">Principal</div>
+      <div class="meta-val">Olu — Product Designer</div>
+    </div>
+    <div class="meta-block">
+      <div class="meta-label">Date Issued</div>
+      <div class="meta-val">April 2026</div>
+    </div>
+    <div class="meta-block">
+      <div class="meta-label">Organisation</div>
+      <div class="meta-val">The Coast Holdings LLC</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 2 — BRIEF
+════════════════════════════════════════ -->
+<section class="slide brief-slide">
+  <div class="brief-pre">The Brief</div>
+  <p class="brief-body">
+    Design a product and brand identity for <strong>Colony Manager</strong> — a project management tool that refuses to choose between powerful and human. Colony is the only PM tool with a built-in AI mentor layer (Cultivator, Forger, Architect) that adapts to how teams actually work. The visual direction must feel <strong>intentional, atmospheric, and unlike every other PM tool</strong> in the market.
+  </p>
+  <div class="slide-footer light-footer" style="margin-top:48px;">Colony — Visual Direction & Development / 2026</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 3 — RESEARCH
+════════════════════════════════════════ -->
+<section class="slide research-slide">
+  <div class="slide-header">
+    <div class="slide-pre">Research — Submitted by The Coast Holdings LLC</div>
+    <div class="slide-h2">Industry trends around dark UI,<br>bento grids, and AI-forward design.</div>
+  </div>
+
+  <div class="two-col" style="flex:1;">
+    <div>
+      <div class="research-block">
+        <div class="res-num">Finding 01</div>
+        <div class="res-heading">Dark UI is default — few do it with conviction</div>
+        <div class="res-body">Most PM tools use dark mode as an afterthought. Linear does it cleanly, Notion avoids it. Neither commits to a visual identity that feels truly atmospheric. There is a clear gap for a product that is dark by design, not by trend.</div>
+      </div>
+      <div class="research-block">
+        <div class="res-num">Finding 02</div>
+        <div class="res-heading">Bento grids are the new feature storytelling language</div>
+        <div class="res-body">Across SaaS, the bento grid has become the dominant pattern for showing product depth — Coordinize, Naoma, Helio. Colony's three AI mentor modes are perfectly structured for this format.</div>
+      </div>
+      <div class="research-block">
+        <div class="res-num">Finding 03</div>
+        <div class="res-heading">Cinematic single moments are unclaimed in productivity</div>
+        <div class="res-body">Consumer and crypto products use single-hero 3D objects with dramatic lighting. No PM tool has claimed this space. It signals confidence and brand maturity well beyond the category.</div>
+      </div>
+    </div>
+    <div>
+      <div class="research-block">
+        <div class="res-num">Finding 04</div>
+        <div class="res-heading">Gradient depth implies AI intelligence</div>
+        <div class="res-body">Products like Reflect and Wezz use dramatic radial gradients not as decoration but to imply complexity beneath the surface. This works especially well for AI-heavy products where the intelligence is invisible.</div>
+      </div>
+      <div class="research-block">
+        <div class="res-num">Finding 05</div>
+        <div class="res-heading">Light mode is the enterprise trust signal</div>
+        <div class="res-body">Clean, light-mode productivity UIs dominate the enterprise space. Linear's issue view, Notion's docs, Acme's finance views — whitespace and precision communicate reliability.</div>
+      </div>
+      <div class="research-block">
+        <div class="res-num">Finding 06</div>
+        <div class="res-heading">Amber / gold is unclaimed in PM</div>
+        <div class="res-body">Colony's amber identity is a genuine differentiator. No major PM competitor uses warm amber as a primary brand signal. This is owned territory that should be protected and amplified.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">Colony — Visual Direction & Development / 2026 / Research</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 4 — STRATEGY
+════════════════════════════════════════ -->
+<section class="slide strategy-slide">
+  <div>
+    <div class="slide-pre" style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;opacity:0.3;margin-bottom:14px;color:#111;">Strategy — Submitted by The Coast Holdings LLC</div>
+    <div style="font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-0.03em;line-height:1;color:#111;">Insights from the research led to<br>three distinct visual directions.</div>
+    <p class="strategy-intro">
+      The competitive landscape shows that PM tools default to safe, generic interfaces. Colony's AI mentor system, amber brand identity, and "Beautiful + Powerful + Human" positioning open the door to three novel directions — each solving a different aspect of Colony's visual challenge.
+    </p>
+  </div>
+
+  <div class="strategy-dirs">
+    <div class="dir-card">
+      <div class="dir-card-num">Direction 01</div>
+      <div class="dir-card-name">Dark Canvas</div>
+      <div class="dir-card-body">A rich bento-grid system on a deep dark canvas. Feature depth as visual architecture. Each AI mode and product feature has its own card, its own voice.</div>
+    </div>
+    <div class="dir-card">
+      <div class="dir-card-num">Direction 02</div>
+      <div class="dir-card-name">Cinematic</div>
+      <div class="dir-card-body">Pure black. One dramatic element. Colony as a brand moment rather than a product screenshot. Maximum confidence, minimum clutter.</div>
+    </div>
+    <div class="dir-card">
+      <div class="dir-card-num">Direction 03</div>
+      <div class="dir-card-name">Depth</div>
+      <div class="dir-card-body">Dark backgrounds lit by one strong gradient light. Colony's AI power felt before it is understood. Aspirational, atmospheric, warm.</div>
+    </div>
+  </div>
+
+  <div class="slide-footer light-footer">Colony — Visual Direction & Development / 2026 / Strategy</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 5 — VISUAL DIRECTION BREAK
+════════════════════════════════════════ -->
+<section class="slide vd-break">
+  <div class="vd-break-pre">Submitted by The Coast Holdings LLC</div>
+  <h2>Visual<br>Direction</h2>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 6 — DIRECTION 01 BRIEF: DARK CANVAS
+════════════════════════════════════════ -->
+<section class="slide dir-brief-slide dark-bg">
+  <div class="dir-header">
+    <div class="dir-num">Presentation // Visual Direction 01</div>
+    <div class="dir-title">Dark<br><span>Canvas</span></div>
+  </div>
+
+  <div class="dir-content">
+    <div>
+      <div class="dir-section-label">Strengths to Leverage</div>
+      <div class="dir-section-body">Colony's three AI mentor modes (Cultivator, Forger, Architect) each have distinct personalities and colours — purple, amber, blue. A bento-grid system lets each mode occupy its own card with its own visual voice, unified on a single dark canvas. The product's complexity becomes an asset, not a liability.</div>
+
+      <div class="dir-section-label">Opportunities to Exploit</div>
+      <div class="dir-section-body">The bento format is the dominant feature-storytelling pattern in modern SaaS. Products like Coordinize, Naoma, and Helio use it to show depth without overwhelming. Colony can elevate this further by pairing dark cards with the amber brand constant — making every screen feel like Colony, not just dark UI.</div>
+    </div>
+
+    <div>
+      <div class="dir-direction-block">
+        <div class="dir-direction-label">Direction</div>
+        <div class="dir-direction-body">Design Colony's product UI and marketing surfaces as a living system of dark cards — each one a story. Typography specimens, AI conversation previews, metric displays, workflow diagrams and feature callouts arranged in a structured grid. The dark background (#0a0a0a) provides the canvas. The amber accent is the thread that ties it all together. Bold, systematic, and entirely Colony's own.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">Colony — Visual Direction & Development / 2026 / Direction 01</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 7 — DIRECTION 01 COLLAGE: DARK CANVAS
+════════════════════════════════════════ -->
+<section class="slide collage-slide collage-a">
+  <!-- Col 1: tall span -->
+  <div class="col-cell span-row">
+    <img src="ref_images/ref_05.jpeg" alt="Coordinize dark bento grid with orange brand, typography card, audio wave">
+    <div class="col-overlay"></div>
+    <div class="cap">Coordinize — Dark bento, orange brand</div>
+  </div>
+  <!-- Col 2 row 1 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_06.jpeg" alt="Naoma purple bento grid with 4 AI feature cards">
+    <div class="col-overlay"></div>
+    <div class="cap">Naoma — AI feature grid</div>
+  </div>
+  <!-- Col 3 row 1 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_04.jpeg" alt="Base AI dark navy with AI chat and node connections">
+    <div class="col-overlay"></div>
+    <div class="cap">Base AI — AI connections</div>
+  </div>
+  <!-- Col 2 row 2 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_08.jpeg" alt="Pro Designers dark bento with neon green accent and tech icons">
+    <div class="col-overlay"></div>
+    <div class="cap">Pro Designers — Dark bento, green accent</div>
+  </div>
+  <!-- Col 3 row 2 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_09.jpeg" alt="Email bento dark 3-card feature storytelling grid">
+    <div class="col-overlay"></div>
+    <div class="cap">Feature storytelling grid</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 8 — DIRECTION 01 COLLAGE B (more refs)
+════════════════════════════════════════ -->
+<section class="slide collage-slide" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:56.25vw;background:#0a0a0a;">
+  <div class="col-cell">
+    <img src="ref_images/ref_00.jpeg" alt="ARC mind dark navy ecosystem visualization with Venn diagram">
+    <div class="col-overlay"></div>
+    <div class="cap">ARC mind — Ecosystem visualization</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_14.jpeg" alt="Cashback dark navy bento with blue 3D glassmorphic icons">
+    <div class="col-overlay"></div>
+    <div class="cap">Dark bento — Glassmorphic icons</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_15.jpeg" alt="Helio features near-black multi-format bento with connections">
+    <div class="col-overlay"></div>
+    <div class="cap">Helio — Feature depth bento</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_06.jpg" alt="Monitor trends dark isometric 3D data visualization with sidebar">
+    <div class="col-overlay"></div>
+    <div class="cap">Monitor Trends — Dark isometric</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 9 — DIRECTION 02 BRIEF: CINEMATIC
+════════════════════════════════════════ -->
+<section class="slide dir-brief-slide dark-bg" style="background:#000;">
+  <div class="dir-header">
+    <div class="dir-num">Presentation // Visual Direction 02</div>
+    <div class="dir-title">Cine<span>matic</span></div>
+  </div>
+
+  <div class="dir-content">
+    <div>
+      <div class="dir-section-label">Strengths to Leverage</div>
+      <div class="dir-section-body">Colony's core differentiator — AI mentors that adapt invisibly — is software you feel, not software you see. Pure black backgrounds and a single glowing 3D object make that invisible intelligence feel tangible. The darkness is not empty; it implies depth. The glowing form implies intelligence at work.</div>
+
+      <div class="dir-section-label">Opportunities to Exploit</div>
+      <div class="dir-section-body">No productivity tool in Colony's competitive set has claimed the cinematic, single-hero visual language. Jira, Notion, Linear, ClickUp — none of them make you stop scrolling. Consumer brands and crypto products use this language fluently. Colony can import it directly into the PM category and own it entirely.</div>
+    </div>
+
+    <div>
+      <div class="dir-direction-block">
+        <div class="dir-direction-label">Direction</div>
+        <div class="dir-direction-body">Design Colony's brand surfaces — launch campaign, App Store screenshots, conference visuals — as singular cinematic moments. Pure black or deep dark-purple canvas. One dominant element (a 3D form, a glowing logo, geometric objects in rings) centred and lit with dramatic rim or edge lighting. Text is minimal, weight is maximum. This is Colony saying it is in a different category before anyone opens the app.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">Colony — Visual Direction & Development / 2026 / Direction 02</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 10 — DIRECTION 02 COLLAGE: CINEMATIC
+════════════════════════════════════════ -->
+<section class="slide collage-slide collage-b">
+  <!-- Left: hero -->
+  <div class="col-cell span-row">
+    <img src="ref_images/ref_02.jpeg" alt="Omni Discord pure black cinematic with glowing hexagonal logo and dramatic light beam">
+    <div class="col-overlay"></div>
+    <div class="cap">Omni — Logo as cinematic event</div>
+  </div>
+  <!-- Top right 2 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_10.jpeg" alt="Lockr pure black with glowing purple 3D shield on horizon glow">
+    <div class="col-overlay"></div>
+    <div class="cap">Lockr — 3D shield, horizon glow</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_19.jpeg" alt="MagicWand black with 3 illuminated 3D geometric objects in circular rings">
+    <div class="col-overlay"></div>
+    <div class="cap">MagicWand — Illuminated forms</div>
+  </div>
+  <!-- Bottom right 2 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_11.jpeg" alt="Mappetplace deep dark navy with concentric purple gradient circles">
+    <div class="col-overlay"></div>
+    <div class="cap">Mappetplace — Concentric depth</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_08.jpg" alt="Quick-fire transactions dark purple pill object with dramatic light beam">
+    <div class="col-overlay"></div>
+    <div class="cap">Quick-fire — Purple pill, beam</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 11 — DIRECTION 02 COLLAGE B (more)
+════════════════════════════════════════ -->
+<section class="slide collage-slide" style="display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr;gap:3px;min-height:60vh;background:#000;">
+  <div class="col-cell">
+    <img src="ref_images/ref_16.jpeg" alt="AI companion dark navy glassmorphic card with gradient orb icon">
+    <div class="col-overlay"></div>
+    <div class="cap">AI Companion — Glassmorphic centrepiece</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_02.jpg" alt="Reflect Academy dark near-black with falling tetris blocks and purple horizon glow">
+    <div class="col-overlay"></div>
+    <div class="cap">Reflect Academy — Falling forms</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_04.jpg" alt="APIs dark navy with blue neon circuit connection lines diagram">
+    <div class="col-overlay"></div>
+    <div class="cap">APIs — Neon connection diagram</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 12 — DIRECTION 03 BRIEF: DEPTH
+════════════════════════════════════════ -->
+<section class="slide dir-brief-slide dark-bg" style="background:#060810;">
+  <div class="dir-header">
+    <div class="dir-num">Presentation // Visual Direction 03</div>
+    <div class="dir-title">Depth</div>
+  </div>
+
+  <div class="dir-content">
+    <div>
+      <div class="dir-section-label">Strengths to Leverage</div>
+      <div class="dir-section-body">Colony's amber brand colour and the warmth of its human-centred AI are powerful assets that can be expressed through light rather than colour blocks. A strong amber or orange radial gradient rising from a dark base transforms the brand's warmth into atmosphere — felt before it is named.</div>
+
+      <div class="dir-section-label">Opportunities to Exploit</div>
+      <div class="dir-section-body">Products like Wezz (amber gradient from base), Track Orders (purple diagonal beam), and Reflect AI (card rising from grid floor) demonstrate how one directional gradient creates a sense of something powerful happening beneath the UI surface. This is the ideal language for Colony's invisible AI mentor system — power implied, not explained.</div>
+    </div>
+
+    <div>
+      <div class="dir-direction-block">
+        <div class="dir-direction-label">Direction</div>
+        <div class="dir-direction-body">Design Colony's homepage hero and marketing materials as dark canvases lit by a single, strong gradient source — Colony's amber light rising from the base, or a dramatic diagonal beam cutting through darkness. Product UI appears at perspective angles, partially revealed, suggesting a system too large to fully see. The gradient says: something is alive in here. This direction converts on first impression — Colony's strongest marketing tool.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">Colony — Visual Direction & Development / 2026 / Direction 03</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 13 — DIRECTION 03 COLLAGE: DEPTH
+════════════════════════════════════════ -->
+<section class="slide collage-slide collage-c">
+  <!-- Row 1: 3 images -->
+  <div class="col-cell">
+    <img src="ref_images/ref_01.jpeg" alt="Wezz dark hero with amber orange radial gradient rising from bottom">
+    <div class="col-overlay"></div>
+    <div class="cap">Wezz — Amber gradient hero</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_03.jpeg" alt="Track Orders purple diagonal light beam with product UI at dramatic perspective angle">
+    <div class="col-overlay"></div>
+    <div class="cap">Track Orders — Diagonal beam + product angle</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_12.jpeg" alt="Reflect AI near-black with glowing card rising from perspective grid floor">
+    <div class="col-overlay"></div>
+    <div class="cap">Reflect AI — Card rising from depth</div>
+  </div>
+  <!-- Row 2: 3 images -->
+  <div class="col-cell">
+    <img src="ref_images/ref_11.jpg" alt="Dark bento with gradient depth and feature panels">
+    <div class="col-overlay"></div>
+    <div class="cap">Gradient depth — Feature panels</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_07.jpeg" alt="Upload modal light soft purple glassmorphic dialog">
+    <div class="col-overlay"></div>
+    <div class="cap">Glassmorphic depth — Light mode</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_10.jpg" alt="Dark depth with gradient and product visualization">
+    <div class="col-overlay"></div>
+    <div class="cap">Dark depth — Product depth</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 14 — DIRECTION 03 COLLAGE B (more)
+════════════════════════════════════════ -->
+<section class="slide collage-slide" style="display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:56.25vw;background:#060810;">
+  <div class="col-cell span-row">
+    <img src="ref_images/ref_05.jpg" alt="CRM detail view with depth and sidebar information panel">
+    <div class="col-overlay"></div>
+    <div class="cap">CRM — Sidebar + depth</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_03.jpg" alt="PulseBoard light mode project progress tracker with phase indicators">
+    <div class="col-overlay"></div>
+    <div class="cap">PulseBoard — Progress depth</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_07.jpg" alt="AI Notification Center light with card depth">
+    <div class="col-overlay"></div>
+    <div class="cap">AI Notification — Card depth</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 15 — LIGHT MODE REFERENCES
+     (Supporting direction for all 3 options)
+════════════════════════════════════════ -->
+<section class="slide collage-slide collage-d" style="background:#f0f0f0;">
+  <!-- Row 1 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_17.jpeg" alt="Colony Teams light mode with new member modal and sidebar navigation">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">Colony Teams — Light mode modal</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_00.jpg" alt="Task kanban cards light mode with priority tags and progress bars">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">Task kanban — Light mode cards</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_01.jpg" alt="WorkBench light mode project grid with AI assistant overlay">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">WorkBench — Light project grid</div>
+  </div>
+  <!-- Row 2 -->
+  <div class="col-cell">
+    <img src="ref_images/ref_13.jpeg" alt="Create Purchase Order light mode clean modal with form fields">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">Purchase Order — Clean modal</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_18.jpeg" alt="Job finder modal light with blue header and job listings">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">Job Finder — Light dialog</div>
+  </div>
+  <div class="col-cell">
+    <img src="ref_images/ref_09.jpg" alt="Acme finance pure white minimal navigation and summary">
+    <div class="cap" style="background:rgba(0,0,0,0.15);color:rgba(0,0,0,0.7);">Acme — White minimal precision</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PAGE 16 — CLOSING
+════════════════════════════════════════ -->
+<section class="slide close-slide">
+  <div>
+    <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;opacity:0.25;margin-bottom:20px;">Submitted by The Coast Holdings LLC</div>
+    <div class="close-thanks">Thank<br><span>You</span></div>
+  </div>
+
+  <div class="close-bottom">
+    <div class="close-info">
+      <div class="ci-label">Product</div>
+      <div class="ci-val">Colony Manager<br>The Coast Holdings LLC</div>
+    </div>
+    <div class="close-info">
+      <div class="ci-label">Contact</div>
+      <div class="ci-val">theoluwanifemi@gmail.com</div>
+    </div>
+    <div class="close-info">
+      <div class="ci-label">Directions Presented</div>
+      <div class="ci-val">
+        01 — Dark Canvas<br>
+        02 — Cinematic<br>
+        03 — Depth
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

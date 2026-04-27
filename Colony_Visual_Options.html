@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — 3 Visual Direction Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Syne', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+/* ── COVER ── */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 64px 80px;
+  background: #000;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-mark {
+  width: 44px; height: 44px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark::before {
+  content: '';
+  width: 16px; height: 16px;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  border-radius: 50%;
+}
+.cover-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.35;
+}
+.cover-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 16px;
+}
+.cover-h1 {
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.cover-h1 span { color: #C9892A; }
+.cover-bottom {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 28px;
+}
+.cover-option-hint {
+  padding: 0 0 0 0;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  padding-right: 32px;
+}
+.cover-option-hint:last-child { border-right: none; padding-left: 32px; padding-right: 0; }
+.cover-option-hint:nth-child(2) { padding-left: 32px; }
+.hint-letter {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: rgba(255,255,255,0.12);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.hint-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.hint-desc {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  opacity: 0.4;
+  line-height: 1.6;
+}
+
+/* ── OPTION SECTION ── */
+.option-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── OPTION HEADER ── */
+.option-header {
+  padding: 56px 80px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 80px;
+  align-items: start;
+}
+.opt-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  margin-bottom: 16px;
+}
+.opt-letter {
+  font-size: clamp(80px, 12vw, 160px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  opacity: 0.06;
+  position: absolute;
+  right: 80px;
+  top: 56px;
+  pointer-events: none;
+}
+.opt-name {
+  font-size: clamp(36px, 4.5vw, 58px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.opt-tagline {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  opacity: 0.45;
+  line-height: 1.7;
+  margin-bottom: 24px;
+  max-width: 320px;
+}
+.attr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.attr-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.55);
+}
+.attr-tag.accent { border-color: rgba(201,137,42,0.4); color: #C9892A; }
+.opt-desc {
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.85;
+  opacity: 0.6;
+}
+.opt-why {
+  padding: 20px 22px;
+  border-left: 2px solid #C9892A;
+  background: rgba(201,137,42,0.06);
+  border-radius: 0 4px 4px 0;
+}
+.opt-why-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #C9892A;
+  margin-bottom: 8px;
+}
+.opt-why p {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  line-height: 1.8;
+  opacity: 0.7;
+}
+
+/* ── IMAGE MOSAICS ── */
+.mosaic {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  min-height: 60vh;
+}
+
+/* Option A: 3+2 bento */
+.mosaic-a {
+  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+/* Option B: hero left + 4 right */
+.mosaic-b {
+  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+/* Option C: 2 top + 2 bottom */
+.mosaic-c {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.mosaic-cell {
+  position: relative;
+  overflow: hidden;
+}
+.mosaic-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.mosaic-cell:hover img { transform: scale(1.03); }
+.mosaic-cell .cell-label {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  background: rgba(0,0,0,0.6);
+  color: rgba(255,255,255,0.65);
+  padding: 3px 8px;
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+.mosaic-cell .cell-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.3) 100%);
+  pointer-events: none;
+}
+.span-row { grid-row: span 2; }
+.span-col { grid-column: span 2; }
+
+/* ── DIVIDER ── */
+.section-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── OPTION A: DARK INTELLIGENCE bg ── */
+.option-a { background: #0a0a0a; }
+.option-a .opt-name em { font-style: normal; color: #ff6a35; }
+
+/* ── OPTION B: CINEMATIC bg ── */
+.option-b { background: #000; }
+.option-b .opt-name em { font-style: normal; color: #9060ff; }
+
+/* ── OPTION C: GRADIENT DEPTH bg ── */
+.option-c { background: #060810; }
+.option-c .opt-name em { font-style: normal; color: #C9892A; }
+
+/* ── PICK SLIDE ── */
+.pick-slide {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 64px 80px;
+  background: #000;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.pick-h2 {
+  font-size: clamp(40px, 6vw, 80px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  max-width: 600px;
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.pick-card {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 28px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.pick-card:hover { border-color: rgba(255,255,255,0.2); }
+.pick-card-letter {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0.1;
+  margin-bottom: 16px;
+}
+.pick-card-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.pick-card-body {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  line-height: 1.8;
+  opacity: 0.45;
+}
+.pick-card-best {
+  margin-top: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.35;
+}
+.pick-card-best span {
+  display: block;
+  opacity: 1;
+  color: #C9892A;
+  margin-top: 4px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 10px;
+  font-weight: 600;
+}
+.pick-footer {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.2;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 24px;
+}
+
+/* ── LIGHT SLIDE OVERRIDE ── */
+.option-light {
+  background: #f8f8f8;
+  color: #111;
+}
+.option-light .opt-label { color: #111; }
+.option-light .opt-desc { color: #111; }
+.option-light .attr-tag { border-color: rgba(0,0,0,0.12); color: rgba(0,0,0,0.55); }
+.option-light .opt-why { background: rgba(201,137,42,0.07); }
+.option-light .opt-why p { color: #333; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     COVER
+══════════════════════════════ -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="logo-mark"></div>
+    <div class="cover-badge">Colony Manager — Visual Direction / April 2026</div>
+  </div>
+  <div class="cover-body">
+    <h1 class="cover-h1">Pick<br>Your<br><span>Direction.</span></h1>
+  </div>
+  <div class="cover-bottom">
+    <div class="cover-option-hint">
+      <div class="hint-letter">A</div>
+      <div class="hint-name">Dark Intelligence</div>
+      <div class="hint-desc">Bento-grid system. Feature-rich, systematic, shows the full depth of Colony.</div>
+    </div>
+    <div class="cover-option-hint">
+      <div class="hint-letter">B</div>
+      <div class="hint-name">Cinematic Dark</div>
+      <div class="hint-desc">Pure black, dramatic focal points. Colony as a premium brand moment.</div>
+    </div>
+    <div class="cover-option-hint">
+      <div class="hint-letter">C</div>
+      <div class="hint-name">Gradient Depth</div>
+      <div class="hint-desc">Dark with one strong gradient light. Colony's AI power implied, not shown.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     OPTION A: DARK INTELLIGENCE
+══════════════════════════════ -->
+<section class="option-section option-a">
+  <div class="option-header" style="position:relative;">
+    <div style="position:relative;">
+      <div class="opt-label">Option A</div>
+      <div class="opt-name"><em>Dark</em><br>Intelligence</div>
+      <div class="opt-tagline">Colony's feature depth displayed as a living, breathing grid of cards. Every mode, every feature — its own visual voice.</div>
+      <div class="attr-row">
+        <span class="attr-tag accent">Dark-first</span>
+        <span class="attr-tag">Bento Grid</span>
+        <span class="attr-tag">Systematic</span>
+        <span class="attr-tag">Feature-rich</span>
+        <span class="attr-tag">AI-forward</span>
+      </div>
+    </div>
+    <div>
+      <div class="opt-desc" style="margin-bottom:20px;">
+        The UI is the brand. Dark near-black backgrounds (#0a0a0a) with a structured card grid where each card tells one story — a metric, a workflow, a mentor mode, a feature. Orange or amber accents anchor the Colony brand. Each AI mode (Cultivator, Forger, Architect) gets its own card with its own accent colour.
+      </div>
+      <div class="opt-why">
+        <div class="opt-why-label">Why this direction</div>
+        <p>Colony has the most complex feature set of any PM tool in its class. Dark Intelligence is the only direction that shows all of it at once without feeling chaotic. The bento grid gives structure. The darkness gives atmosphere. The amber constant gives identity.</p>
+      </div>
+    </div>
+    <div class="opt-letter" style="color:#ff6a35;">A</div>
+  </div>
+
+  <div class="mosaic mosaic-a">
+    <!-- Top row: tall left + 2 right -->
+    <div class="mosaic-cell span-row">
+      <img src="ref_images/ref_05.jpeg" alt="Coordinize dark bento — orange brand system with typography card, audio wave, and data viz">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Coordinize — Dark bento, orange accent</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_06.jpeg" alt="Naoma — dark purple 4-card bento with AI coaching and sales features">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Naoma — AI feature grid, purple depth</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_04.jpeg" alt="Base AI — dark navy with AI chat interface and node connection graph">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Base AI — AI chat + connection diagram</div>
+    </div>
+    <!-- Bottom row: 2 cells -->
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_08.jpeg" alt="Pro Designers — dark bento with neon green accent and tech icons">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Pro Designers — Dark bento, green accent</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_09.jpeg" alt="Email marketing — dark bento 3-card layout with product screenshots">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Email Bento — Feature storytelling grid</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ══════════════════════════════
+     OPTION B: CINEMATIC DARK
+══════════════════════════════ -->
+<section class="option-section option-b">
+  <div class="option-header" style="position:relative;">
+    <div style="position:relative;">
+      <div class="opt-label">Option B</div>
+      <div class="opt-name"><em>Cinematic</em><br>Dark</div>
+      <div class="opt-tagline">Colony as a singular, unforgettable brand moment. Pure black. One object. All presence.</div>
+      <div class="attr-row">
+        <span class="attr-tag">Pure Black</span>
+        <span class="attr-tag">Singular Focus</span>
+        <span class="attr-tag">Premium Brand</span>
+        <span class="attr-tag">3D Objects</span>
+        <span class="attr-tag accent">Dramatic</span>
+      </div>
+    </div>
+    <div>
+      <div class="opt-desc" style="margin-bottom:20px;">
+        Pure black or very deep dark-purple backgrounds. A single dominant element — a 3D object, a logo, a geometric form — centred and lit with dramatic rim or edge lighting. The object glows. The rest breathes. Text is minimal and confident. This is how Colony claims luxury territory in the PM space.
+      </div>
+      <div class="opt-why">
+        <div class="opt-why-label">Why this direction</div>
+        <p>No productivity tool in Colony's competitive set has done this. Jira, Notion, Linear — none of them make you stop scrolling. Cinematic Dark creates a brand memory. It says Colony is a product worth looking at before you use it. Best for launch campaigns, App Store screenshots, and conference materials.</p>
+      </div>
+    </div>
+    <div class="opt-letter" style="color:#9060ff;">B</div>
+  </div>
+
+  <div class="mosaic mosaic-b">
+    <!-- Left: big hero -->
+    <div class="mosaic-cell span-row">
+      <img src="ref_images/ref_02.jpeg" alt="Omni — pure black with glowing hexagonal logo as cinematic centrepiece and dramatic light beam">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Omni — Logo as cinematic event</div>
+    </div>
+    <!-- Top right 2 -->
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_10.jpeg" alt="Lockr — pure black with glowing purple 3D shield on horizon glow, dramatic lighting">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Lockr — 3D object on glowing horizon</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_19.jpeg" alt="MagicWand — black background with 3 illuminated 3D geometric objects in circular rings">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">MagicWand — 3 illuminated forms</div>
+    </div>
+    <!-- Bottom right 2 -->
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_11.jpeg" alt="Mappetplace — deep dark navy with concentric purple gradient circles creating infinite depth">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Mappetplace — Concentric depth rings</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_16.jpeg" alt="AI companion — dark navy with glassmorphic card and gradient orb icon, elegant minimal">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">AI Companion — Glassmorphic centrepiece</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ══════════════════════════════
+     OPTION C: GRADIENT DEPTH
+══════════════════════════════ -->
+<section class="option-section option-c">
+  <div class="option-header" style="position:relative;">
+    <div style="position:relative;">
+      <div class="opt-label">Option C</div>
+      <div class="opt-name"><em>Gradient</em><br>Depth</div>
+      <div class="opt-tagline">Dark backgrounds lit by a single, strong gradient light. Colony's AI power felt before it's understood.</div>
+      <div class="attr-row">
+        <span class="attr-tag accent">Amber / Orange Glow</span>
+        <span class="attr-tag">Dark Hero</span>
+        <span class="attr-tag">Product at Angle</span>
+        <span class="attr-tag">Aspirational</span>
+        <span class="attr-tag">Marketing-first</span>
+      </div>
+    </div>
+    <div>
+      <div class="opt-desc" style="margin-bottom:20px;">
+        Near-black or deep navy backgrounds illuminated by one strong directional or radial gradient — amber rising from the base, purple cutting diagonally, or orange spilling from offscreen. Product UI appears at a perspective angle, partially visible, as if you're looking into the system. The gradient implies: something is alive in here.
+      </div>
+      <div class="opt-why">
+        <div class="opt-why-label">Why this direction</div>
+        <p>Colony's AI mentor layer is invisible software. Gradient Depth makes that invisible intelligence feel tangible and warm. The amber gradient rising from darkness is Colony's most ownable marketing signal — it maps directly to the brand's amber identity and the Forger mode. This direction converts. Best for homepage hero and social.</p>
+      </div>
+    </div>
+    <div class="opt-letter" style="color:#C9892A;">C</div>
+  </div>
+
+  <div class="mosaic mosaic-c">
+    <!-- Row 1: 3 images -->
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_01.jpeg" alt="Wezz — dark hero background with amber and orange radial gradient rising from bottom, clean SaaS landing">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Wezz — Amber gradient hero</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_03.jpeg" alt="Track Orders — purple diagonal light beam from corner with product UI shown at dramatic perspective angle">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Track Orders — Diagonal beam + product angle</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_00.jpeg" alt="ARC mind — deep dark navy with glowing Venn diagram circles and ecosystem visualization">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">ARC mind — Glow from within</div>
+    </div>
+    <!-- Row 2: 3 images -->
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_12.jpeg" alt="Reflect AI — near-black with glowing purple card rising from perspective grid floor with light through it">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Reflect AI — Card rising from depth</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_14.jpeg" alt="Cashback — dark navy bento with blue glassmorphic 3D icons and glowing card panels">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Cashback — Glassmorphic panel depth</div>
+    </div>
+    <div class="mosaic-cell">
+      <img src="ref_images/ref_15.jpeg" alt="Helio features — near-black multi-format bento with connections and wallet visualization">
+      <div class="cell-overlay"></div>
+      <div class="cell-label">Helio — Feature depth on dark canvas</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ══════════════════════════════
+     PICK SLIDE
+══════════════════════════════ -->
+<section class="pick-slide">
+  <div>
+    <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;opacity:0.3;margin-bottom:20px;">The Decision</div>
+    <h2 class="pick-h2">Which direction<br>is Colony?</h2>
+  </div>
+
+  <div class="pick-grid">
+    <div class="pick-card">
+      <div class="pick-card-letter" style="color:#ff6a35;">A</div>
+      <div class="pick-card-name">Dark Intelligence</div>
+      <div class="pick-card-body">The complete Colony story, told in cards. Every mentor mode, every feature — its own voice, one unified dark system. The most direct expression of Colony's product depth.</div>
+      <div class="pick-card-best">Best for
+        <span>Product UI, app screens, onboarding, feature documentation</span>
+      </div>
+    </div>
+    <div class="pick-card">
+      <div class="pick-card-letter" style="color:#9060ff;">B</div>
+      <div class="pick-card-name">Cinematic Dark</div>
+      <div class="pick-card-body">Colony as brand. Pure black, dramatic, unforgettable. No competitor in PM owns this territory. The direction that creates a memory before anyone opens the app.</div>
+      <div class="pick-card-best">Best for
+        <span>Launch campaign, App Store, conference, investor decks</span>
+      </div>
+    </div>
+    <div class="pick-card">
+      <div class="pick-card-letter" style="color:#C9892A;">C</div>
+      <div class="pick-card-name">Gradient Depth</div>
+      <div class="pick-card-body">Colony's AI power felt before it is understood. Warm amber light in darkness. The strongest marketing signal — Colony's invisible intelligence made visible through atmosphere alone.</div>
+      <div class="pick-card-best">Best for
+        <span>Homepage hero, social content, marketing site, ads</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pick-footer">Colony — Visual Direction Options / The Coast Holdings LLC / April 2026</div>
+</section>
+
+</body>
+</html>

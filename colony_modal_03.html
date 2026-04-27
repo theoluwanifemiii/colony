@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony Modal — 03 Depth</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   DIRECTION 03 — DEPTH
+   Glassmorphism + isometric floating UI cards.
+   The illustration IS the product — a 3D preview
+   of task cards floating at different z-depths.
+   Layered surfaces, multi-plane composition.
+   Think: Linear meets a spatial computing OS.
+══════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;background:#060a14;
+  font-family:'Inter',sans-serif;overflow:hidden;
+}
+/* Subtle dot grid */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,0.06) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+/* Ambient light sources */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 700px 500px at 20% 60%,rgba(201,137,42,0.06),transparent),
+    radial-gradient(ellipse 500px 400px at 85% 25%,rgba(96,165,250,0.05),transparent),
+    radial-gradient(ellipse 400px 400px at 55% 90%,rgba(62,207,142,0.03),transparent);
+}
+
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(3,6,12,0.7);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Modal: WIDE two-column, glass card */
+.modal{
+  width:960px;max-width:96vw;
+  background:rgba(255,255,255,0.04);
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:20px;
+  display:grid;grid-template-columns:1fr 400px;
+  overflow:hidden;
+  box-shadow:0 48px 120px rgba(0,0,0,0.7),0 1px 0 rgba(255,255,255,0.08),inset 0 1px 0 rgba(255,255,255,0.05);
+  animation:rise .55s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(0.97)}to{opacity:1;transform:none}}
+
+/* ── LEFT: ISOMETRIC 3D ILLUSTRATION ── */
+.iso-panel{
+  background:rgba(255,255,255,0.02);
+  border-right:1px solid rgba(255,255,255,0.07);
+  position:relative;overflow:hidden;
+  height:580px;
+  display:flex;align-items:center;justify-content:center;
+}
+/* Inner light */
+.iso-panel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 300px 300px at 50% 45%,rgba(201,137,42,0.07),transparent);
+  pointer-events:none;
+}
+
+.iso-svg{width:100%;height:100%;position:absolute;inset:0}
+
+/* Floating card labels */
+.iso-label{
+  position:absolute;font-family:'JetBrains Mono',monospace;font-size:8px;
+  letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);
+}
+
+/* ── RIGHT: FORM — glass sections ── */
+.form-panel{
+  padding:36px 32px;
+  display:flex;flex-direction:column;
+  height:580px;overflow-y:auto;
+  background:rgba(255,255,255,0.02);
+}
+.form-panel::-webkit-scrollbar{width:3px}
+.form-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+
+/* Header */
+.f-head{margin-bottom:28px}
+.f-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.25em;
+  text-transform:uppercase;color:rgba(201,137,42,0.6);
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--amber,#C9892A);box-shadow:0 0 8px #C9892A}
+.f-title{font-size:22px;font-weight:800;letter-spacing:-0.03em;color:rgba(255,255,255,0.95);margin-bottom:6px}
+.f-sub{font-family:'JetBrains Mono',monospace;font-size:9.5px;line-height:1.65;color:rgba(255,255,255,0.32)}
+
+/* Glass field card */
+.field-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;margin-bottom:12px;
+  padding:14px 16px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.3),0 1px 0 rgba(255,255,255,0.05);
+  transition:border-color .2s,box-shadow .2s;
+}
+.field-card:focus-within{
+  border-color:rgba(201,137,42,0.35);
+  box-shadow:0 0 0 4px rgba(201,137,42,0.07),0 2px 12px rgba(0,0,0,0.3);
+}
+.f-label{
+  font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.22em;
+  text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px;
+  display:flex;justify-content:space-between;
+}
+.f-hint{color:rgba(201,137,42,0.5);font-size:7px}
+.f-input{
+  width:100%;background:transparent;border:none;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:rgba(255,255,255,0.8);resize:none;line-height:1.7;
+}
+.f-input:focus{outline:none}
+.f-input::placeholder{color:rgba(255,255,255,0.18)}
+
+/* Two-up select cards */
+.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mini-card{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;padding:12px 14px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.25);
+}
+.mini-label{font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:5px}
+.f-select{width:100%;background:transparent;border:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(255,255,255,0.6);cursor:pointer;appearance:none}
+.f-select:focus{outline:none}
+
+/* Generate button — glass + amber */
+.gen-btn{
+  width:100%;padding:14px 20px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,#C9892A 0%,#d4962e 50%,#C9892A 100%);
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:800;
+  color:#000;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .25s;
+  box-shadow:0 4px 24px rgba(201,137,42,0.45),0 1px 0 rgba(255,255,255,0.2) inset,0 -1px 0 rgba(0,0,0,0.2) inset;
+  margin-bottom:12px;
+}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 8px 40px rgba(201,137,42,0.6),0 1px 0 rgba(255,255,255,0.2) inset}
+
+/* Generating state */
+.gen-state{
+  display:none;align-items:center;gap:12px;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  border-radius:10px;padding:14px 16px;margin-bottom:12px;
+}
+.gen-state.show{display:flex}
+.orbit{
+  width:24px;height:24px;border-radius:50%;
+  border:1.5px solid rgba(201,137,42,0.2);border-top-color:#C9892A;
+  animation:spin 0.8s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-text{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(255,255,255,0.35)}
+.gen-text strong{color:rgba(201,137,42,0.7);font-weight:400}
+
+/* Result card — elevated glass */
+.result{display:none;margin-bottom:4px;border-radius:12px;overflow:hidden;border:1px solid rgba(201,137,42,0.2)}
+.result.show{display:block;animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(10px) scale(0.99)}to{opacity:1;transform:none}}
+
+.result-header{
+  background:rgba(14,12,22,0.95);border-bottom:1px solid rgba(201,137,42,0.15);
+  padding:16px;
+}
+.r-generated-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.2em;text-transform:uppercase;
+  color:#C9892A;margin-bottom:8px;
+}
+.r-generated-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:#C9892A;display:inline-block}
+.r-title{font-size:13px;font-weight:700;color:rgba(255,255,255,0.92);line-height:1.4}
+
+.result-chips{
+  background:rgba(10,8,18,0.95);border-bottom:1px solid rgba(255,255,255,0.07);
+  padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;
+}
+.chip{
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.05em;
+  text-transform:uppercase;padding:4px 10px;border-radius:20px;
+  border:1px solid;
+}
+.chip-red{background:rgba(248,113,113,0.15);border-color:rgba(248,113,113,0.4);color:#f87171}
+.chip-amber{background:rgba(201,137,42,0.15);border-color:rgba(201,137,42,0.45);color:#C9892A}
+.chip-blue{background:rgba(96,165,250,0.15);border-color:rgba(96,165,250,0.4);color:#60a5fa}
+.chip-green{background:rgba(62,207,142,0.15);border-color:rgba(62,207,142,0.4);color:#3ecf8e}
+
+.result-tasks{
+  background:rgba(10,8,18,0.95);border-bottom:1px solid rgba(255,255,255,0.07);
+  padding:12px 16px;
+}
+.rt-label{font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:8px}
+.rt-list{list-style:none}
+.rt-list li{
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.7);
+  padding:5px 0 5px 16px;position:relative;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.rt-list li:last-child{border-bottom:none}
+.rt-list li::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:6px;height:6px;border-radius:50%;background:rgba(201,137,42,0.4);
+  border:1px solid rgba(201,137,42,0.7);
+}
+
+.result-actions{
+  background:rgba(10,8,18,0.95);
+  display:grid;grid-template-columns:1fr auto;
+}
+.btn-accept{
+  padding:13px 20px;border:none;border-radius:0 0 0 12px;
+  background:rgba(201,137,42,0.2);
+  font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;
+  color:#C9892A;cursor:pointer;text-align:left;
+  transition:background .15s;
+}
+.btn-accept:hover{background:rgba(201,137,42,0.3)}
+.btn-regen{
+  padding:12px 16px;border:none;border-left:1px solid rgba(255,255,255,0.1);
+  border-radius:0 0 12px 0;background:transparent;
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);cursor:pointer;
+}
+.btn-regen:hover{color:rgba(255,255,255,0.85)}
+</style>
+</head>
+<body>
+<div class="overlay">
+<div class="modal">
+
+  <!-- ISOMETRIC DEPTH ILLUSTRATION -->
+  <div class="iso-panel">
+    <svg class="iso-svg" viewBox="0 0 560 580" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="cardShadow">
+          <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="rgba(0,0,0,0.6)"/>
+        </filter>
+        <filter id="glowAmber">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="softDrop">
+          <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="rgba(0,0,0,0.5)"/>
+        </filter>
+        <!-- Glass effect for cards -->
+        <linearGradient id="cardFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.10)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+        </linearGradient>
+        <linearGradient id="cardFill2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(201,137,42,0.15)"/>
+          <stop offset="100%" stop-color="rgba(201,137,42,0.05)"/>
+        </linearGradient>
+        <linearGradient id="cardFillBlue" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(96,165,250,0.12)"/>
+          <stop offset="100%" stop-color="rgba(96,165,250,0.04)"/>
+        </linearGradient>
+        <linearGradient id="topEdge" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
+        </linearGradient>
+        <radialGradient id="centerGlow" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stop-color="rgba(201,137,42,0.08)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Background ambient glow -->
+      <ellipse cx="280" cy="260" rx="220" ry="200" fill="url(#centerGlow)"/>
+
+      <!-- ── BACK CARD (deepest layer) — Project Overview ── -->
+      <g filter="url(#cardShadow)" style="animation:float3 7s ease-in-out infinite" transform="translate(0,0)">
+        <rect x="80" y="80" width="300" height="160" rx="14" fill="url(#cardFill)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <!-- top highlight edge -->
+        <rect x="80" y="80" width="300" height="1" rx="1" fill="url(#topEdge)"/>
+        <!-- card content mockup -->
+        <rect x="100" y="102" width="60" height="6" rx="3" fill="rgba(255,255,255,0.12)"/>
+        <rect x="100" y="116" width="140" height="10" rx="5" fill="rgba(255,255,255,0.18)"/>
+        <!-- progress bar -->
+        <rect x="100" y="138" width="260" height="4" rx="2" fill="rgba(255,255,255,0.07)"/>
+        <rect x="100" y="138" width="177" height="4" rx="2" fill="#C9892A" opacity="0.7"/>
+        <!-- mini stat row -->
+        <rect x="100" y="158" width="50" height="30" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+        <rect x="158" y="158" width="50" height="30" rx="6" fill="rgba(201,137,42,0.08)" stroke="rgba(201,137,42,0.15)" stroke-width="0.5"/>
+        <rect x="216" y="158" width="50" height="30" rx="6" fill="rgba(62,207,142,0.07)" stroke="rgba(62,207,142,0.12)" stroke-width="0.5"/>
+        <!-- avatars -->
+        <circle cx="130" cy="212" r="10" fill="rgba(201,137,42,0.25)" stroke="rgba(201,137,42,0.4)" stroke-width="1"/>
+        <circle cx="148" cy="212" r="10" fill="rgba(96,165,250,0.2)" stroke="rgba(96,165,250,0.35)" stroke-width="1"/>
+        <circle cx="166" cy="212" r="10" fill="rgba(62,207,142,0.2)" stroke="rgba(62,207,142,0.3)" stroke-width="1"/>
+        <rect x="295" y="206" width="65" height="12" rx="6" fill="rgba(201,137,42,0.2)" stroke="rgba(201,137,42,0.35)" stroke-width="0.5"/>
+        <text x="327" y="216" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(201,137,42,0.8)">68% Done</text>
+        <text x="130" y="130" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" fill="rgba(255,255,255,0.22)">O</text>
+        <text x="148" y="130" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" fill="rgba(96,165,250,0.6)">K</text>
+        <text x="166" y="130" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" fill="rgba(62,207,142,0.6)">T</text>
+      </g>
+
+      <!-- ── MIDDLE CARD — Task List ── -->
+      <g filter="url(#cardShadow)" style="animation:float1 5s ease-in-out infinite 0.5s">
+        <rect x="140" y="210" width="280" height="200" rx="14" fill="url(#cardFill2)" stroke="rgba(201,137,42,0.18)" stroke-width="1"/>
+        <rect x="140" y="210" width="280" height="1" rx="1" fill="rgba(201,137,42,0.3)"/>
+        <!-- header -->
+        <rect x="158" y="230" width="80" height="7" rx="3" fill="rgba(255,255,255,0.15)"/>
+        <rect x="338" y="228" width="64" height="10" rx="5" fill="rgba(201,137,42,0.2)"/>
+        <text x="370" y="237" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(201,137,42,0.7)">8 tasks</text>
+        <!-- divider -->
+        <line x1="158" y1="248" x2="402" y2="248" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+        <!-- task rows -->
+        <circle cx="166" cy="262" r="3.5" fill="#f87171"/>
+        <rect x="176" y="258" width="140" height="7" rx="3" fill="rgba(255,255,255,0.2)"/>
+        <rect x="350" y="257" width="46" height="10" rx="5" fill="rgba(201,137,42,0.15)"/>
+        <text x="373" y="266" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(201,137,42,0.7)">In prog</text>
+
+        <circle cx="166" cy="285" r="3.5" fill="#fbbf24"/>
+        <rect x="176" y="281" width="110" height="7" rx="3" fill="rgba(255,255,255,0.15)"/>
+        <rect x="350" y="280" width="46" height="10" rx="5" fill="rgba(96,165,250,0.15)"/>
+        <text x="373" y="289" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(96,165,250,0.7)">Review</text>
+
+        <circle cx="166" cy="308" r="3.5" fill="#f87171" opacity="0.6"/>
+        <rect x="176" y="304" width="125" height="7" rx="3" fill="rgba(255,255,255,0.1)"/>
+        <rect x="350" y="303" width="40" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+        <text x="370" y="312" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(255,255,255,0.35)">Todo</text>
+
+        <circle cx="166" cy="331" r="3.5" fill="#3ecf8e"/>
+        <rect x="176" y="327" width="95" height="7" rx="3" fill="rgba(255,255,255,0.08)"/>
+        <rect x="350" y="326" width="40" height="10" rx="5" fill="rgba(62,207,142,0.12)"/>
+        <text x="370" y="335" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(62,207,142,0.7)">Done</text>
+
+        <line x1="158" y1="352" x2="402" y2="352" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
+        <rect x="158" y="362" width="80" height="26" rx="7" fill="rgba(201,137,42,0.2)" stroke="rgba(201,137,42,0.3)" stroke-width="0.5"/>
+        <text x="198" y="379" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="rgba(201,137,42,0.8)" font-weight="700">+ Add Task</text>
+      </g>
+
+      <!-- ── FRONT CARD (closest) — AI Suggestion ── -->
+      <g filter="url(#cardShadow)" style="animation:float2 6s ease-in-out infinite 1s">
+        <rect x="200" y="370" width="300" height="150" rx="14" fill="url(#cardFillBlue)" stroke="rgba(96,165,250,0.2)" stroke-width="1"/>
+        <rect x="200" y="370" width="300" height="1" rx="1" fill="rgba(96,165,250,0.3)"/>
+        <!-- AI tag -->
+        <rect x="218" y="388" width="40" height="12" rx="6" fill="rgba(201,137,42,0.2)"/>
+        <text x="238" y="398" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(201,137,42,0.8)">AI</text>
+        <!-- content -->
+        <rect x="266" y="390" width="90" height="7" rx="3" fill="rgba(255,255,255,0.08)"/>
+        <rect x="218" y="410" width="252" height="8" rx="4" fill="rgba(255,255,255,0.18)"/>
+        <rect x="218" y="425" width="180" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+        <!-- confidence bar -->
+        <rect x="218" y="445" width="252" height="3" rx="1.5" fill="rgba(255,255,255,0.07)"/>
+        <rect x="218" y="445" width="214" height="3" rx="1.5" fill="rgba(96,165,250,0.6)"/>
+        <text x="218" y="463" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(96,165,250,0.5)">Confidence: 85%</text>
+        <!-- actions -->
+        <rect x="218" y="476" width="84" height="26" rx="7" fill="rgba(201,137,42,0.25)" stroke="rgba(201,137,42,0.4)" stroke-width="0.5"/>
+        <text x="260" y="493" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="rgba(201,137,42,0.9)" font-weight="700">Accept</text>
+        <rect x="310" y="476" width="70" height="26" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+        <text x="345" y="493" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="rgba(255,255,255,0.35)">Dismiss</text>
+      </g>
+
+      <!-- Connecting lines between cards (depth cues) -->
+      <line x1="230" y1="240" x2="200" y2="370" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="3 5"/>
+      <line x1="380" y1="240" x2="420" y2="370" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="3 5"/>
+
+      <!-- Floating orbit rings in background -->
+      <circle cx="280" cy="290" r="170" fill="none" stroke="rgba(255,255,255,0.02)" stroke-width="1" stroke-dasharray="6 10">
+        <animateTransform attributeName="transform" type="rotate" values="0 280 290;360 280 290" dur="40s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="280" cy="290" r="210" fill="none" stroke="rgba(201,137,42,0.04)" stroke-width="1" stroke-dasharray="4 12">
+        <animateTransform attributeName="transform" type="rotate" values="360 280 290;0 280 290" dur="55s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- GLASS FORM PANEL -->
+  <div class="form-panel">
+    <div class="f-head">
+      <div class="f-eyebrow"><div class="eyebrow-dot"></div>AI Task Generator</div>
+      <div class="f-title">Generate<br>a Task</div>
+      <div class="f-sub">Plain language in. Structured task out — title, subtasks, priority, assignee, deadline.</div>
+    </div>
+
+    <div class="field-card">
+      <div class="f-label mono">Prompt <span class="f-hint">AI-powered</span></div>
+      <textarea class="f-input" rows="4" placeholder="Describe what needs to be done...&#10;&#10;Colony AI will generate the full task structure."></textarea>
+    </div>
+
+    <div class="cards-row">
+      <div class="mini-card">
+        <div class="mini-label">Project</div>
+        <select class="f-select">
+          <option>Colony v1.0</option>
+          <option>CRM Suite</option>
+          <option>Insights</option>
+        </select>
+      </div>
+      <div class="mini-card">
+        <div class="mini-label">Phase</div>
+        <select class="f-select">
+          <option>Phase 3 — Build</option>
+          <option>Phase 2 — Design</option>
+          <option>Phase 1 — Research</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="generate()">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2l1.5 4h4l-3.2 2.4L11.5 13 8 10.5 4.5 13l1.2-4.6L2.5 6h4z"/></svg>
+      Generate with Colony AI
+    </button>
+
+    <div class="gen-state" id="genState">
+      <div class="orbit"></div>
+      <div class="gen-text"><strong id="genMsg">Analysing prompt</strong><br>Colony AI is thinking...</div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-header">
+        <div class="r-generated-tag">AI Generated Result</div>
+        <div class="r-title">Build onboarding flow — email verification, profile setup &amp; welcome tour</div>
+      </div>
+      <div class="result-chips">
+        <span class="chip chip-red">High Priority</span>
+        <span class="chip chip-amber">12 hrs</span>
+        <span class="chip chip-blue">Assignee: Olu</span>
+        <span class="chip chip-green">Due May 3</span>
+      </div>
+      <div class="result-tasks">
+        <div class="rt-label">5 Subtasks · AI Generated</div>
+        <ul class="rt-list">
+          <li>Email verification endpoint + Resend integration</li>
+          <li>Profile setup form with field validation</li>
+          <li>Welcome tour — 3-step tooltip flow</li>
+          <li>Onboarding copy &amp; microcopy</li>
+          <li>QA cross-browser + mobile responsive</li>
+        </ul>
+      </div>
+      <div class="result-actions">
+        <button class="btn-accept">Accept &amp; Create Task →</button>
+        <button class="btn-regen" onclick="resetForm()">Retry</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<style>
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes float3{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+</style>
+<script>
+const msgs=['Analysing prompt','Scoring complexity','Selecting assignee','Generating subtasks','Estimating timeline','Finalising task'];
+let i=0,t;
+function generate(){
+  document.querySelector('.gen-btn').style.display='none';
+  const g=document.getElementById('genState');g.classList.add('show');
+  document.getElementById('result').classList.remove('show');
+  i=0;document.getElementById('genMsg').textContent=msgs[0];
+  t=setInterval(()=>{i=(i+1)%msgs.length;document.getElementById('genMsg').textContent=msgs[i];},650);
+  setTimeout(()=>{clearInterval(t);g.classList.remove('show');document.getElementById('result').classList.add('show');},4000);
+}
+function resetForm(){document.getElementById('result').classList.remove('show');document.querySelector('.gen-btn').style.display='flex';}
+</script>
+</body>
+</html>

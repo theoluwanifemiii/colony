@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony Modal — 01 Dark Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   DIRECTION 01 — DARK CANVAS
+   Editorial brutalism. Typography IS the illustration.
+   No softness. No gradients. Structure as beauty.
+   Think: Wallpaper* meets Bloomberg Terminal.
+══════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050505;font-family:'Inter',sans-serif;overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* Full-screen overlay */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.88);
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Modal: asymmetric — wide left editorial panel, narrow right form */
+.modal{
+  width:940px;max-width:96vw;
+  display:grid;grid-template-columns:420px 1fr;
+  border:1px solid #282828;
+  animation:in .4s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ── LEFT: EDITORIAL PANEL ── */
+.editorial{
+  background:#000;
+  border-right:1px solid #282828;
+  padding:0;overflow:hidden;position:relative;
+  height:560px;
+}
+
+/* Amber vertical rule */
+.editorial::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:transparent;
+}
+
+/* Rotated "DIRECTION 01" side label */
+.side-label{
+  position:absolute;top:50%;left:-92px;transform:rotate(-90deg) translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.3em;
+  text-transform:uppercase;color:rgba(255,255,255,0.15);white-space:nowrap;
+}
+
+/* The editorial illustration IS the typography */
+.ed-inner{
+  padding:40px 36px;height:100%;display:flex;flex-direction:column;justify-content:space-between;
+}
+.ed-top{}
+.ed-issue{
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.3em;
+  text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:32px;
+}
+
+/* Giant stacked headline — the "illustration" */
+.ed-headline{
+  font-size:96px;font-weight:800;line-height:0.88;letter-spacing:-0.05em;
+  text-transform:uppercase;color:#fff;
+  /* each word stacks, amber highlight on key word */
+}
+.ed-headline .w1{display:block;color:rgba(255,255,255,0.9)}
+.ed-headline .w2{display:block;color:#C9892A}
+.ed-headline .w3{display:block;color:rgba(255,255,255,0.12)}
+
+/* Amber horizontal rule after headline */
+.ed-rule{
+  height:1px;background:#C9892A;margin:28px 0;
+  width:100%;position:relative;
+}
+.ed-rule::after{
+  content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:6px;height:6px;background:#C9892A;
+}
+
+.ed-meta{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border-top:1px solid #1e1e1e;
+}
+.ed-meta-item{
+  padding:12px 0;border-right:1px solid #1e1e1e;
+}
+.ed-meta-item:last-child{border-right:none;padding-left:16px}
+.ed-meta-label{
+  font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.22em;
+  text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:5px;
+}
+.ed-meta-val{font-size:13px;font-weight:800;color:rgba(255,255,255,0.7)}
+
+.ed-bottom{}
+/* Model spec block — editorial footnote */
+.ed-spec{
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.9;
+  color:rgba(255,255,255,0.18);border-top:1px solid #1a1a1a;padding-top:16px;
+}
+.ed-spec strong{color:#C9892A;font-weight:400}
+
+/* Decorative grid lines */
+.ed-grid{
+  position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:repeating-linear-gradient(to bottom,#1c1c1c,#1c1c1c 1px,transparent 1px,transparent 20px);
+}
+
+/* ── RIGHT: FORM PANEL ── */
+.form-panel{
+  background:#0a0a0a;padding:32px 32px;
+  display:flex;flex-direction:column;gap:0;height:560px;overflow-y:auto;
+}
+
+/* Form header */
+.f-head{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #1e1e1e}
+.f-title{font-size:15px;font-weight:800;letter-spacing:0.02em;color:#fff;text-transform:uppercase;margin-bottom:4px}
+.f-sub{font-family:'JetBrains Mono',monospace;font-size:9.5px;line-height:1.65;color:rgba(255,255,255,0.3)}
+
+/* Form fields */
+.f-group{margin-bottom:18px}
+.f-label{
+  font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.25em;
+  text-transform:uppercase;color:rgba(255,255,255,0.25);
+  display:flex;justify-content:space-between;margin-bottom:8px;
+}
+.f-label span{color:#C9892A;opacity:0.6}
+.f-input{
+  width:100%;background:#050505;border:none;border-bottom:1px solid #282828;
+  padding:10px 0;font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  color:rgba(255,255,255,0.8);resize:none;
+  transition:border-color 0.15s;
+}
+.f-input:focus{outline:none;border-bottom-color:#C9892A}
+.f-input::placeholder{color:rgba(255,255,255,0.15)}
+
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.f-select{
+  width:100%;background:#050505;border:none;border-bottom:1px solid #282828;
+  padding:10px 0;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:rgba(255,255,255,0.6);cursor:pointer;appearance:none;
+}
+.f-select:focus{outline:none;border-bottom-color:#C9892A}
+
+/* Generate button — editorial weight */
+.gen-btn{
+  width:100%;margin-top:4px;padding:14px;background:#C9892A;border:none;
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:0.12em;text-transform:uppercase;color:#000;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background 0.15s;
+}
+.gen-btn:hover{background:#d4962e}
+.gen-btn span{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:400;letter-spacing:0.1em;opacity:0.6}
+
+/* Generating bar */
+.gen-progress{display:none;margin-top:16px}
+.gen-progress.show{display:block}
+.progress-track{height:1px;background:#1e1e1e;margin-bottom:8px;overflow:hidden}
+.progress-fill{height:100%;background:#C9892A;width:0;transition:width 0.4s}
+.gen-msg{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3)}
+
+/* Result — editorial card */
+.result{display:none;margin-top:16px;border:1px solid #282828;padding:20px}
+.result.show{display:block;animation:in .35s both}
+.r-badge{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:7.5px;
+  letter-spacing:0.2em;text-transform:uppercase;
+  border:1px solid #C9892A;color:#C9892A;padding:2px 8px;margin-bottom:12px;
+}
+.r-title{font-size:15px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:14px}
+.r-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.r-tag{
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.08em;
+  text-transform:uppercase;padding:3px 10px;
+  border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.45);
+}
+.r-tag.amber{border-color:rgba(201,137,42,0.4);color:#C9892A}
+.r-tag.red{border-color:rgba(248,113,113,0.3);color:#f87171}
+.r-tag.green{border-color:rgba(62,207,142,0.3);color:#3ecf8e}
+.r-tag.blue{border-color:rgba(96,165,250,0.3);color:#60a5fa}
+.r-section-label{font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:6px}
+.r-tasks{list-style:none}
+.r-tasks li{font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.7;color:rgba(255,255,255,0.4);padding-left:14px;position:relative}
+.r-tasks li::before{content:'→';position:absolute;left:0;color:#C9892A}
+.r-actions{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:16px;border-top:1px solid #1e1e1e;padding-top:16px}
+.btn-accept{background:#C9892A;color:#000;border:none;padding:10px;font-family:'Inter',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer}
+.btn-regen{background:transparent;color:rgba(255,255,255,0.3);border:none;border-left:1px solid #1e1e1e;padding:10px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer}
+.btn-regen:hover{color:rgba(255,255,255,0.6)}
+</style>
+</head>
+<body>
+<div class="overlay">
+<div class="modal">
+
+  <!-- EDITORIAL ILLUSTRATION PANEL -->
+  <div class="editorial">
+    <div class="side-label">Colony Manager · AI Task Generator · Build 3.0</div>
+    <div class="ed-inner">
+      <div class="ed-top">
+        <div class="ed-issue mono">Colony / Feature / AI-001</div>
+        <div class="ed-headline">
+          <span class="w1">Task</span>
+          <span class="w2">Gene-<br>ration</span>
+          <span class="w3">Engine</span>
+        </div>
+        <div class="ed-rule"></div>
+        <div class="ed-meta">
+          <div class="ed-meta-item">
+            <div class="ed-meta-label">Model</div>
+            <div class="ed-meta-val">Gemini 2.5</div>
+          </div>
+          <div class="ed-meta-item">
+            <div class="ed-meta-label">Outputs</div>
+            <div class="ed-meta-val">6 Fields</div>
+          </div>
+        </div>
+      </div>
+      <div class="ed-bottom">
+        <div class="ed-spec">
+          Generates <strong>title</strong>, <strong>description</strong>,<br>
+          <strong>subtasks</strong>, <strong>priority</strong>, <strong>assignee</strong><br>
+          + <strong>deadline</strong> from plain text.<br>
+          Validated with Zod schema.
+        </div>
+      </div>
+    </div>
+    <div class="ed-grid"></div>
+  </div>
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="f-head">
+      <div class="f-title">Generate Task</div>
+      <div class="f-sub">Plain language → structured task. Colony AI fills everything in.</div>
+    </div>
+
+    <div class="f-group">
+      <div class="f-label mono">Prompt <span>Required</span></div>
+      <textarea class="f-input" rows="5" placeholder="Describe what needs doing...&#10;&#10;e.g. Build user onboarding — email verification, profile setup, welcome tour"></textarea>
+    </div>
+
+    <div class="f-row f-group">
+      <div>
+        <div class="f-label mono">Project</div>
+        <select class="f-input f-select">
+          <option>Colony Platform v1.0</option>
+          <option>CRM Feature Suite</option>
+          <option>Insights Dashboard</option>
+        </select>
+      </div>
+      <div>
+        <div class="f-label mono">Phase</div>
+        <select class="f-input f-select">
+          <option>Phase 3 — Build</option>
+          <option>Phase 2 — Design</option>
+          <option>Phase 1 — Research</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="generate()">
+      Generate Task
+      <span>⌘ Return</span>
+    </button>
+
+    <div class="gen-progress" id="genProgress">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="gen-msg" id="genMsg">Analysing prompt...</div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="r-badge">AI Generated</div>
+      <div class="r-title">Build onboarding flow — email verification, profile setup &amp; welcome tour</div>
+      <div class="r-tags">
+        <span class="r-tag red">High Priority</span>
+        <span class="r-tag amber">12 hrs est.</span>
+        <span class="r-tag blue">Assignee: Olu</span>
+        <span class="r-tag green">Due May 3</span>
+      </div>
+      <div class="r-section-label">Subtasks</div>
+      <ul class="r-tasks">
+        <li>Email verification endpoint + Resend integration</li>
+        <li>Profile setup form with validation</li>
+        <li>Welcome tour component — 3-step tooltip flow</li>
+        <li>Onboarding copy &amp; microcopy</li>
+        <li>QA cross-browser + mobile responsive</li>
+      </ul>
+      <div class="r-actions">
+        <button class="btn-accept">Accept &amp; Create</button>
+        <button class="btn-regen" onclick="resetForm()">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+<script>
+const msgs=['Analysing prompt...','Scoring complexity...','Suggesting assignee...','Generating subtasks...','Estimating timeline...','Finalising...'];
+let i=0,t,pct=0,pt;
+function generate(){
+  document.querySelector('.gen-btn').style.display='none';
+  const p=document.getElementById('genProgress');
+  p.classList.add('show');
+  document.getElementById('result').classList.remove('show');
+  pct=0;
+  document.getElementById('progressFill').style.width='0';
+  i=0;document.getElementById('genMsg').textContent=msgs[0];
+  t=setInterval(()=>{i=(i+1)%msgs.length;document.getElementById('genMsg').textContent=msgs[i];},600);
+  pt=setInterval(()=>{pct+=2;document.getElementById('progressFill').style.width=Math.min(pct,92)+'%';},75);
+  setTimeout(()=>{
+    clearInterval(t);clearInterval(pt);
+    document.getElementById('progressFill').style.width='100%';
+    setTimeout(()=>{
+      p.classList.remove('show');
+      document.getElementById('result').classList.add('show');
+    },300);
+  },3800);
+}
+function resetForm(){
+  document.getElementById('result').classList.remove('show');
+  document.querySelector('.gen-btn').style.display='flex';
+}
+</script>
+</body>
+</html>

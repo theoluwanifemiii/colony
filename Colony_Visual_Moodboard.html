@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — Visual Moodboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080809;
+    --near-black: #0d0d10;
+    --surface: #111115;
+    --border: rgba(255,255,255,0.07);
+    --muted: rgba(255,255,255,0.35);
+    --text: rgba(255,255,255,0.9);
+
+    /* Colony core */
+    --amber: #F5A623;
+    --gold: #C9892A;
+
+    /* Style 1: Dark Matter */
+    --dm-bg: #0a0b10;
+    --dm-accent: #3B7BFF;
+    --dm-soft: #1a2035;
+
+    /* Style 2: Nebula */
+    --nb-bg: #0c0814;
+    --nb-accent: #7B4FFF;
+    --nb-soft: #1a0f2e;
+
+    /* Style 3: Amber Ignition */
+    --ai-bg: #0f0a04;
+    --ai-accent: #F5A623;
+    --ai-soft: #1f1408;
+
+    /* Style 4: Cyber Signal */
+    --cs-bg: #080c0a;
+    --cs-accent: #22D47A;
+    --cs-soft: #0d1a12;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Grain overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 80px 80px 60px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -100px;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-left {}
+
+  .wordmark {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .header h1 {
+    font-size: clamp(42px, 5vw, 72px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .header h1 em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  .header-meta {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .header-meta p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+
+  .header-meta strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ── INTRO ── */
+  .intro {
+    padding: 60px 80px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .intro-text h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .intro-text p {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .brand-dna {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .dna-item {
+    padding: 20px 24px;
+    background: var(--surface);
+  }
+
+  .dna-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .dna-value {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .dna-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+
+  /* ── STYLES INDEX ── */
+  .index {
+    padding: 50px 80px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 4px;
+    align-items: stretch;
+  }
+
+  .index-item {
+    flex: 1;
+    padding: 24px 20px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: default;
+    transition: transform 0.2s;
+  }
+
+  .index-item:hover { transform: translateY(-2px); }
+
+  .index-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    opacity: 0.5;
+  }
+
+  .index-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .index-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── STYLE SECTIONS ── */
+  .style-section {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .style-header {
+    padding: 70px 80px 50px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 60px;
+  }
+
+  .style-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 80px;
+    font-weight: 300;
+    line-height: 1;
+    opacity: 0.12;
+    margin-top: -12px;
+  }
+
+  .style-title-block {}
+
+  .style-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .style-name {
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .style-brief {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 480px;
+    font-weight: 300;
+  }
+
+  .style-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 160px;
+  }
+
+  .swatch {
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .style-body {
+    padding: 0 80px 70px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .trait-card {
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .trait-icon {
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+
+  .trait-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .trait-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0.65;
+  }
+
+  /* Visual canvas for each style */
+  .style-canvas {
+    margin: 0 80px 40px;
+    border-radius: 14px;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* ── STYLE 1: DARK MATTER ── */
+  .s1 .style-name { color: #3B7BFF; }
+  .s1 .index-item { background: rgba(59,123,255,0.07); }
+  .s1 .trait-card { background: rgba(59,123,255,0.04); }
+  .s1 .canvas-inner {
+    background: #0a0b10;
+    background-image:
+      linear-gradient(135deg, rgba(59,123,255,0.15) 0%, transparent 50%),
+      repeating-linear-gradient(90deg, rgba(59,123,255,0.03) 0px, rgba(59,123,255,0.03) 1px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(0deg, rgba(59,123,255,0.03) 0px, rgba(59,123,255,0.03) 1px, transparent 1px, transparent 60px);
+  }
+
+  .s1-ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .s1-sidebar {
+    width: 160px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid rgba(59,123,255,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .s1-nav-item {
+    height: 10px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .s1-nav-item.active {
+    background: rgba(59,123,255,0.4);
+    width: 70%;
+  }
+
+  .s1-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 50px 1fr;
+    gap: 10px;
+  }
+
+  .s1-stat {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(59,123,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .s1-stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: #3B7BFF;
+  }
+
+  .s1-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    opacity: 0.4;
+    margin-top: 2px;
+  }
+
+  .s1-chart {
+    grid-column: 1 / -1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(59,123,255,0.1);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .s1-bar {
+    flex: 1;
+    background: rgba(59,123,255,0.2);
+    border-radius: 3px 3px 0 0;
+    transition: background 0.2s;
+  }
+
+  .s1-bar.hi { background: rgba(59,123,255,0.6); }
+
+  /* ── STYLE 2: NEBULA ── */
+  .s2 .style-name { color: #9B72FF; }
+  .s2 .index-item { background: rgba(123,79,255,0.07); }
+  .s2 .trait-card { background: rgba(123,79,255,0.04); }
+
+  .s2-canvas-inner {
+    background: #0c0814;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(123,79,255,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 20%, rgba(59,123,255,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(200,79,255,0.1) 0%, transparent 40%);
+  }
+
+  .s2-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(30px);
+  }
+
+  .s2-text-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .s2-headline {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(135deg, #fff 0%, rgba(155,114,255,0.8) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .s2-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(155,114,255,0.7);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ── STYLE 3: AMBER IGNITION ── */
+  .s3 .style-name { color: var(--amber); }
+  .s3 .index-item { background: rgba(245,166,35,0.07); }
+  .s3 .trait-card { background: rgba(245,166,35,0.04); }
+
+  .s3-canvas-inner {
+    background: #0f0a04;
+    background-image:
+      radial-gradient(ellipse at 30% 50%, rgba(245,166,35,0.2) 0%, transparent 55%),
+      radial-gradient(ellipse at 70% 30%, rgba(220,100,20,0.1) 0%, transparent 45%);
+  }
+
+  .s3-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    gap: 60px;
+  }
+
+  .s3-stat-big {
+    flex-shrink: 0;
+  }
+
+  .s3-stat-big .num {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  .s3-stat-big .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(245,166,35,0.6);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .s3-divider {
+    width: 1px;
+    height: 80px;
+    background: rgba(245,166,35,0.2);
+    flex-shrink: 0;
+  }
+
+  .s3-copy {}
+
+  .s3-copy h3 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .s3-copy p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.7;
+    font-weight: 300;
+    max-width: 280px;
+  }
+
+  .s3-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(245,166,35,0.15);
+    border: 1px solid rgba(245,166,35,0.3);
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ── STYLE 4: CYBER SIGNAL ── */
+  .s4 .style-name { color: #22D47A; }
+  .s4 .index-item { background: rgba(34,212,122,0.07); }
+  .s4 .trait-card { background: rgba(34,212,122,0.04); }
+
+  .s4-canvas-inner {
+    background: #080c0a;
+    background-image:
+      linear-gradient(135deg, rgba(34,212,122,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(45deg, rgba(34,212,122,0.02) 0px, rgba(34,212,122,0.02) 1px, transparent 1px, transparent 30px);
+  }
+
+  .s4-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .s4-card {
+    background: rgba(34,212,122,0.05);
+    border: 1px solid rgba(34,212,122,0.15);
+    border-radius: 10px;
+    padding: 16px 20px;
+    flex: 1;
+    max-width: 180px;
+  }
+
+  .s4-card-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .s4-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #22D47A;
+    margin-bottom: 6px;
+  }
+
+  .s4-bar-wrap {
+    height: 4px;
+    background: rgba(34,212,122,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .s4-bar-fill {
+    height: 100%;
+    background: #22D47A;
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(34,212,122,0.6);
+  }
+
+  .s4-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(34,212,122,0.15);
+    color: #22D47A;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    margin-top: 8px;
+  }
+
+  /* ── RECOMMENDATION ── */
+  .recommendation {
+    padding: 70px 80px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .rec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .rec-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .rec-title em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  .rec-body {}
+
+  .rec-body p {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .mentor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .mentor-card {
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .mentor-mode {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+
+  .mentor-name {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .mentor-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    opacity: 0.55;
+    font-weight: 300;
+  }
+
+  .cultivator { border-color: rgba(123,79,255,0.25); }
+  .cultivator .mentor-name { color: #9B72FF; }
+
+  .forger { border-color: rgba(245,166,35,0.25); }
+  .forger .mentor-name { color: var(--amber); }
+
+  .architect { border-color: rgba(59,123,255,0.25); }
+  .architect .mentor-name { color: #3B7BFF; }
+
+  /* ── FOOTER ── */
+  .footer {
+    padding: 40px 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .footer-brand span { color: var(--amber); }
+
+  .footer-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header, .intro, .index, .style-section, .recommendation {
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .style-section:nth-child(1) { animation-delay: 0.1s; }
+  .style-section:nth-child(2) { animation-delay: 0.2s; }
+  .style-section:nth-child(3) { animation-delay: 0.3s; }
+  .style-section:nth-child(4) { animation-delay: 0.4s; }
+
+  /* canvas wrapper */
+  .canvas-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-left">
+    <div class="wordmark">Colony Manager · Visual Moodboard</div>
+    <h1>Visual<br><em>Direction</em></h1>
+  </div>
+  <div class="header-meta">
+    <p><strong>Project</strong> Colony Manager</p>
+    <p><strong>Studio</strong> The Coast Holdings LLC</p>
+    <p><strong>Date</strong> April 2026</p>
+    <p><strong>Version</strong> 1.0</p>
+    <p><strong>Styles</strong> 04 Directions</p>
+  </div>
+</header>
+
+<!-- ── INTRO ── -->
+<section class="intro">
+  <div class="intro-text">
+    <h2>4 styles sorted<br>from research.</h2>
+    <p>
+      Drawn from the Colony Pinterest board, these four directions reflect distinct<br>
+      visual languages found across the reference set. Each has a different<br>
+      emotional register, layout language, and colour behaviour.<br><br>
+      Colony's core brand — black canvas, amber and gold, three AI mentor<br>
+      modes — anchors how each direction could be applied.
+    </p>
+  </div>
+  <div class="brand-dna">
+    <div class="dna-item">
+      <div class="dna-label">Canvas</div>
+      <div class="dna-value">Near Black</div>
+    </div>
+    <div class="dna-item">
+      <div class="dna-label">Primary accent</div>
+      <div class="dna-value" style="color: #F5A623;">Amber / Gold</div>
+    </div>
+    <div class="dna-item">
+      <div class="dna-label">Cultivator mode</div>
+      <div class="dna-value" style="color: #9B72FF;"><span class="dna-dot" style="background:#9B72FF;"></span>Purple</div>
+    </div>
+    <div class="dna-item">
+      <div class="dna-label">Forger mode</div>
+      <div class="dna-value" style="color: #F5A623;"><span class="dna-dot" style="background:#F5A623;"></span>Amber</div>
+    </div>
+    <div class="dna-item">
+      <div class="dna-label">Architect mode</div>
+      <div class="dna-value" style="color: #3B7BFF;"><span class="dna-dot" style="background:#3B7BFF;"></span>Blue</div>
+    </div>
+    <div class="dna-item">
+      <div class="dna-label">Positioning</div>
+      <div class="dna-value">Beautiful + Powerful<br>+ Human</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── INDEX ── -->
+<section class="index">
+  <div class="index-item s1" style="border-left: 2px solid #3B7BFF;">
+    <div class="index-num">01</div>
+    <div class="index-name" style="color:#3B7BFF;">Dark Matter</div>
+    <div class="index-tag">Data · Structure · Blue</div>
+  </div>
+  <div class="index-item s2" style="border-left: 2px solid #9B72FF;">
+    <div class="index-num">02</div>
+    <div class="index-name" style="color:#9B72FF;">Nebula</div>
+    <div class="index-tag">Gradient · Ambient · Violet</div>
+  </div>
+  <div class="index-item s3" style="border-left: 2px solid #F5A623;">
+    <div class="index-num">03</div>
+    <div class="index-name" style="color:#F5A623;">Amber Ignition</div>
+    <div class="index-tag">Bold · Warm · Brand-core</div>
+  </div>
+  <div class="index-item s4" style="border-left: 2px solid #22D47A;">
+    <div class="index-num">04</div>
+    <div class="index-name" style="color:#22D47A;">Cyber Signal</div>
+    <div class="index-tag">Neon · Edge · High contrast</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     STYLE 01: DARK MATTER
+════════════════════════════════════════ -->
+<section class="style-section s1">
+  <div class="style-header">
+    <div class="style-num">01</div>
+    <div class="style-title-block">
+      <div class="style-tag">Data-forward · Professional · Structured</div>
+      <div class="style-name">Dark Matter</div>
+      <p class="style-brief">
+        Dense, structured UIs built for power users who live inside the product.
+        Sidebar navigation, data tables, chart-heavy layouts. The visual weight
+        sits in information — not decoration. Blue accents cut through near-black
+        surfaces. References: Linear, Notion-dark, dashboard-first SaaS.
+      </p>
+    </div>
+    <div class="style-palette">
+      <div class="swatch" style="background:#0a0b10; border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);">#0A0B10 · Canvas</div>
+      <div class="swatch" style="background:#1a2035; color: rgba(255,255,255,0.5);">#1A2035 · Surface</div>
+      <div class="swatch" style="background:#3B7BFF; color: #fff;">#3B7BFF · Signal</div>
+      <div class="swatch" style="background:#6BA0FF; color: #0a0b10;">#6BA0FF · Soft</div>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="style-canvas">
+    <div class="canvas-inner s1-canvas-inner" style="background:#0a0b10; background-image: linear-gradient(135deg, rgba(59,123,255,0.12) 0%, transparent 50%), repeating-linear-gradient(90deg, rgba(59,123,255,0.03) 0px, rgba(59,123,255,0.03) 1px, transparent 1px, transparent 60px), repeating-linear-gradient(0deg, rgba(59,123,255,0.03) 0px, rgba(59,123,255,0.03) 1px, transparent 1px, transparent 60px);">
+      <div class="s1-ui">
+        <div class="s1-sidebar">
+          <div style="height:6px; width:60%; border-radius:2px; background:rgba(255,255,255,0.15); margin-bottom:16px;"></div>
+          <div class="s1-nav-item active"></div>
+          <div class="s1-nav-item"></div>
+          <div class="s1-nav-item" style="width:55%;"></div>
+          <div class="s1-nav-item" style="width:80%;"></div>
+          <div class="s1-nav-item" style="width:65%;"></div>
+          <div style="height:1px; background:rgba(255,255,255,0.06); margin:8px 0;"></div>
+          <div class="s1-nav-item" style="width:75%;"></div>
+          <div class="s1-nav-item" style="width:50%;"></div>
+        </div>
+        <div class="s1-main">
+          <div class="s1-stat"><div class="s1-stat-val">148</div><div class="s1-stat-label">TASKS ACTIVE</div></div>
+          <div class="s1-stat"><div class="s1-stat-val">92%</div><div class="s1-stat-label">ON TRACK</div></div>
+          <div class="s1-stat"><div class="s1-stat-val">6</div><div class="s1-stat-label">SPRINTS</div></div>
+          <div class="s1-chart">
+            <div class="s1-bar" style="height:40%;"></div>
+            <div class="s1-bar" style="height:65%;"></div>
+            <div class="s1-bar hi" style="height:80%;"></div>
+            <div class="s1-bar" style="height:55%;"></div>
+            <div class="s1-bar hi" style="height:90%;"></div>
+            <div class="s1-bar" style="height:45%;"></div>
+            <div class="s1-bar" style="height:70%;"></div>
+            <div class="s1-bar hi" style="height:85%;"></div>
+            <div class="s1-bar" style="height:60%;"></div>
+            <div class="s1-bar" style="height:50%;"></div>
+            <div class="s1-bar hi" style="height:95%;"></div>
+            <div class="s1-bar" style="height:75%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traits -->
+  <div class="style-body">
+    <div class="trait-card">
+      <div class="trait-icon">⚙️</div>
+      <div class="trait-title">Structured layout</div>
+      <div class="trait-desc">Fixed sidebar + main content area. Navigation stays persistent. Information hierarchy is architectural, not decorative.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">📊</div>
+      <div class="trait-title">Data density</div>
+      <div class="trait-desc">Charts, KPIs, tables, and metrics are the visual language. Every element earns its place by communicating a value.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🔷</div>
+      <div class="trait-title">Blue signal on dark</div>
+      <div class="trait-desc">Electric blue cuts through near-black surfaces. Active states, data highlights, and key interactions glow in blue.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🔤</div>
+      <div class="trait-title">Monospace precision</div>
+      <div class="trait-desc">Numbers and metadata use monospace type. Spacing and grids are rigid and intentional — every pixel justified.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">📐</div>
+      <div class="trait-title">No visual decoration</div>
+      <div class="trait-desc">Borders, surfaces, and dividers do the aesthetic work. Nothing exists purely for beauty — only function and clarity.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🏛️</div>
+      <div class="trait-title">Architect mode fit</div>
+      <div class="trait-desc">Pairs naturally with Colony's Architect AI mode — systematic, structural, blueprint-thinking. Blue aligns perfectly.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     STYLE 02: NEBULA
+════════════════════════════════════════ -->
+<section class="style-section s2">
+  <div class="style-header">
+    <div class="style-num">02</div>
+    <div class="style-title-block">
+      <div class="style-tag">Ambient · Aspirational · Immersive</div>
+      <div class="style-name">Nebula</div>
+      <p class="style-brief">
+        Rich purple-blue gradient fields with glowing orbs and editorial typesetting.
+        Feels cinematic — the product is a destination, not just a tool. Motion and
+        depth are central. This is the direction that makes Colony feel like a place
+        you want to be inside. References: ARC mind, Linear launch pages, AI product
+        hero screens.
+      </p>
+    </div>
+    <div class="style-palette">
+      <div class="swatch" style="background:#0c0814; border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);">#0C0814 · Void</div>
+      <div class="swatch" style="background:#1a0f2e; color: rgba(255,255,255,0.5);">#1A0F2E · Deep</div>
+      <div class="swatch" style="background:#7B4FFF; color: #fff;">#7B4FFF · Violet</div>
+      <div class="swatch" style="background:#C89BFF; color: #0c0814;">#C89BFF · Soft</div>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="style-canvas">
+    <div class="canvas-inner s2-canvas-inner" style="background:#0c0814; background-image: radial-gradient(ellipse at 20% 50%, rgba(123,79,255,0.25) 0%, transparent 55%), radial-gradient(ellipse at 80% 20%, rgba(59,123,255,0.15) 0%, transparent 50%), radial-gradient(ellipse at 60% 80%, rgba(200,79,255,0.1) 0%, transparent 40%);">
+      <div class="s2-orb" style="width:180px;height:180px;background:rgba(123,79,255,0.3);top:-40px;left:-30px;"></div>
+      <div class="s2-orb" style="width:120px;height:120px;background:rgba(59,123,255,0.2);top:20px;right:80px;"></div>
+      <div class="s2-orb" style="width:80px;height:80px;background:rgba(200,79,255,0.2);bottom:-10px;right:200px;"></div>
+      <div class="s2-text-overlay">
+        <div class="s2-headline">Think in Colonies.</div>
+        <div class="s2-sub">Project intelligence · Redefined</div>
+        <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+          <div style="padding:8px 20px; border-radius:100px; background:rgba(123,79,255,0.3); border:1px solid rgba(123,79,255,0.5); font-size:11px; font-family:'DM Mono',monospace; color:rgba(255,255,255,0.8); letter-spacing:0.1em;">Get started</div>
+          <div style="padding:8px 20px; border-radius:100px; border:1px solid rgba(255,255,255,0.15); font-size:11px; font-family:'DM Mono',monospace; color:rgba(255,255,255,0.5); letter-spacing:0.1em;">See how it works</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traits -->
+  <div class="style-body">
+    <div class="trait-card">
+      <div class="trait-icon">🌌</div>
+      <div class="trait-title">Gradient depth</div>
+      <div class="trait-desc">Multi-stop radial gradients create a sense of depth and atmosphere. The background breathes — it isn't flat.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">✨</div>
+      <div class="trait-title">Ambient glow</div>
+      <div class="trait-desc">Soft, blurred orbs of colour float behind content. Motion and parallax amplify the sense of space and dimension.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🔮</div>
+      <div class="trait-title">Editorial type</div>
+      <div class="trait-desc">Large, confident headlines with gradient fills. Type is the primary visual asset — treated with the same care as imagery.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🎭</div>
+      <div class="trait-title">Emotional register</div>
+      <div class="trait-desc">This direction feels aspirational and premium. Users sense they've entered something intentional, not just functional.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🎬</div>
+      <div class="trait-title">Hero-first</div>
+      <div class="trait-desc">Strong opening moments — landing pages, onboarding, feature reveals — are where Nebula earns its place.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">💜</div>
+      <div class="trait-title">Cultivator mode fit</div>
+      <div class="trait-desc">Colony's Cultivator AI mode in purple maps directly. Growth, possibility, and vision — this is Cultivator's world.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     STYLE 03: AMBER IGNITION
+════════════════════════════════════════ -->
+<section class="style-section s3">
+  <div class="style-header">
+    <div class="style-num">03</div>
+    <div class="style-title-block">
+      <div class="style-tag">Bold · Warm · Brand-native · High Impact</div>
+      <div class="style-name">Amber Ignition</div>
+      <p class="style-brief">
+        Colony's natural home. Warm amber and gold against deep black. Bold statements,
+        confident whitespace, and data that glows. This isn't a direction imported from
+        outside — it's the brand at full volume. References: Runway, Codinize,
+        management tool hero screens with stat-forward storytelling.
+      </p>
+    </div>
+    <div class="style-palette">
+      <div class="swatch" style="background:#0f0a04; border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);">#0F0A04 · Ember</div>
+      <div class="swatch" style="background:#1f1408; color: rgba(255,255,255,0.5);">#1F1408 · Smoke</div>
+      <div class="swatch" style="background:#F5A623; color: #0f0a04;">#F5A623 · Amber</div>
+      <div class="swatch" style="background:#C9892A; color: #fff;">#C9892A · Gold</div>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="style-canvas">
+    <div class="canvas-inner" style="background:#0f0a04; background-image: radial-gradient(ellipse at 30% 50%, rgba(245,166,35,0.18) 0%, transparent 55%), radial-gradient(ellipse at 75% 30%, rgba(220,100,20,0.08) 0%, transparent 45%);">
+      <div class="s3-content">
+        <div class="s3-stat-big">
+          <div class="num">↑87%</div>
+          <div class="label">Project velocity</div>
+        </div>
+        <div class="s3-divider"></div>
+        <div class="s3-copy">
+          <div class="s3-pill">Forger Mode · Active</div>
+          <h3>Build faster.<br>Ship smarter.</h3>
+          <p>Colony's AI layer surfaces the right task at the right moment — so your team moves with pace, not chaos.</p>
+        </div>
+        <div style="margin-left:auto; display:flex; flex-direction:column; gap:8px;">
+          <div style="padding:12px 16px; border-radius:8px; background:rgba(245,166,35,0.1); border:1px solid rgba(245,166,35,0.25);">
+            <div style="font-family:'DM Mono',monospace; font-size:9px; color:rgba(245,166,35,0.6); text-transform:uppercase; letter-spacing:0.15em; margin-bottom:4px;">Sprints done</div>
+            <div style="font-size:20px; font-weight:800; color:#F5A623;">24 / 26</div>
+          </div>
+          <div style="padding:12px 16px; border-radius:8px; background:rgba(245,166,35,0.05); border:1px solid rgba(245,166,35,0.12);">
+            <div style="font-family:'DM Mono',monospace; font-size:9px; color:rgba(245,166,35,0.5); text-transform:uppercase; letter-spacing:0.15em; margin-bottom:4px;">Team output</div>
+            <div style="font-size:20px; font-weight:800; color:rgba(245,166,35,0.7);">+340%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traits -->
+  <div class="style-body">
+    <div class="trait-card">
+      <div class="trait-icon">🔥</div>
+      <div class="trait-title">Brand-native warmth</div>
+      <div class="trait-desc">Amber and gold are Colony's core colours. This direction doesn't borrow — it amplifies what already exists in the identity.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">📣</div>
+      <div class="trait-title">Stat-forward storytelling</div>
+      <div class="trait-desc">Large numbers and percentages are the hero. Velocity, output, progress — quantified impact is the message.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🎯</div>
+      <div class="trait-title">Confident whitespace</div>
+      <div class="trait-desc">Nothing is crammed. Bold headlines breathe. The layout is generous — premium without being decorative.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">💡</div>
+      <div class="trait-title">Glowing UI states</div>
+      <div class="trait-desc">Active elements, CTAs, and key metrics glow softly in amber. Focus is unmistakable without being loud.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">⚡</div>
+      <div class="trait-title">Energy & momentum</div>
+      <div class="trait-desc">The visual register is kinetic. This feels like a product that moves — team features, sprints, delivery are at home here.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🔨</div>
+      <div class="trait-title">Forger mode fit</div>
+      <div class="trait-desc">Colony's Forger AI mode in amber lives here. Building, executing, shipping. This is Forger's native environment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     STYLE 04: CYBER SIGNAL
+════════════════════════════════════════ -->
+<section class="style-section s4">
+  <div class="style-header">
+    <div class="style-num">04</div>
+    <div class="style-title-block">
+      <div class="style-tag">High contrast · Neon · Edge · Expressive</div>
+      <div class="style-name">Cyber Signal</div>
+      <p class="style-brief">
+        High-contrast surfaces with electric green or cyan accents. Status indicators,
+        alerts, and live data feel urgent and alive. This direction is for Colony's
+        most active, real-time states — notifications, live sprint tracking, Focus
+        Mode. References: Cybersecurity UIs, Coordinize, animated dashboard states.
+      </p>
+    </div>
+    <div class="style-palette">
+      <div class="swatch" style="background:#080c0a; border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);">#080C0A · Void</div>
+      <div class="swatch" style="background:#0d1a12; color: rgba(255,255,255,0.5);">#0D1A12 · Deep</div>
+      <div class="swatch" style="background:#22D47A; color: #080c0a;">#22D47A · Signal</div>
+      <div class="swatch" style="background:#6FFFB8; color: #080c0a;">#6FFFB8 · Pulse</div>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="style-canvas">
+    <div class="canvas-inner" style="background:#080c0a; background-image: linear-gradient(135deg, rgba(34,212,122,0.06) 0%, transparent 60%), repeating-linear-gradient(45deg, rgba(34,212,122,0.015) 0px, rgba(34,212,122,0.015) 1px, transparent 1px, transparent 30px);">
+      <div class="s4-content">
+        <div class="s4-card">
+          <div class="s4-card-icon">⚡</div>
+          <div class="s4-card-title">Sprint Velocity</div>
+          <div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#fff; margin-bottom:8px;">94.2%</div>
+          <div class="s4-bar-wrap"><div class="s4-bar-fill" style="width:94%;"></div></div>
+          <div class="s4-badge">↑ On track</div>
+        </div>
+        <div class="s4-card">
+          <div class="s4-card-icon">🔴</div>
+          <div class="s4-card-title">Live Blockers</div>
+          <div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#FF6B6B; margin-bottom:8px;">3 active</div>
+          <div class="s4-bar-wrap"><div class="s4-bar-fill" style="width:30%; background:#FF6B6B; box-shadow: 0 0 8px rgba(255,107,107,0.5);"></div></div>
+          <div class="s4-badge" style="color:#FF6B6B; background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.2);">Needs attention</div>
+        </div>
+        <div class="s4-card">
+          <div class="s4-card-icon">🧠</div>
+          <div class="s4-card-title">AI Suggestions</div>
+          <div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#22D47A; margin-bottom:8px;">12 new</div>
+          <div class="s4-bar-wrap"><div class="s4-bar-fill" style="width:75%;"></div></div>
+          <div class="s4-badge">View all →</div>
+        </div>
+        <div class="s4-card">
+          <div class="s4-card-icon">📡</div>
+          <div class="s4-card-title">Team Pulse</div>
+          <div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#fff; margin-bottom:8px;">7 online</div>
+          <div style="display:flex; gap:4px; margin-top:4px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#22D47A;box-shadow:0 0 6px rgba(34,212,122,0.8);"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#22D47A;box-shadow:0 0 6px rgba(34,212,122,0.8);"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#22D47A;box-shadow:0 0 6px rgba(34,212,122,0.8);"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.15);"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.15);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traits -->
+  <div class="style-body">
+    <div class="trait-card">
+      <div class="trait-icon">🟢</div>
+      <div class="trait-title">Signal & status</div>
+      <div class="trait-desc">Green means go, red means blocked. The colour system is semantic — every hue carries meaning about system state.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">⚡</div>
+      <div class="trait-title">Real-time feel</div>
+      <div class="trait-desc">This direction suits live dashboards, sprint boards, Focus Mode, and Team Pulse. Everything looks like it's updating now.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🌐</div>
+      <div class="trait-title">Grid & geometry</div>
+      <div class="trait-desc">Subtle grid lines and geometric patterns reinforce a systems-thinking aesthetic. Structure is visible, not hidden.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">💥</div>
+      <div class="trait-title">High contrast</div>
+      <div class="trait-desc">Neon accents against near-black create maximum pop. Nothing is soft or ambient — edges are crisp and intentional.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🚨</div>
+      <div class="trait-title">Alert hierarchy</div>
+      <div class="trait-desc">Multi-colour status system: green (on track), amber (at risk), red (blocked). Urgency has visual texture and weight.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">🎛️</div>
+      <div class="trait-title">Focus mode fit</div>
+      <div class="trait-desc">Colony's most-requested feature — Focus Mode — belongs here. Minimal chrome, maximum signal, zero distraction.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RECOMMENDATION ── -->
+<section class="recommendation">
+  <div>
+    <div class="rec-label">Synthesis</div>
+    <h2 class="rec-title">Not one.<br><em>All four</em><br>in context.</h2>
+  </div>
+  <div class="rec-body">
+    <p>
+      Colony doesn't have to pick a single direction. The strongest product move is to use each style
+      as a <strong style="color:rgba(255,255,255,0.85);">contextual mode</strong> — the visual language shifts depending on what the user is doing.
+      Amber Ignition is the brand default. Nebula owns the marketing and onboarding layer.
+      Dark Matter powers the core workspace. Cyber Signal activates in real-time and Focus states.
+    </p>
+    <div class="mentor-grid">
+      <div class="mentor-card cultivator">
+        <div class="mentor-mode">AI Mode · 01</div>
+        <div class="mentor-name">Cultivator</div>
+        <div class="mentor-desc">Nebula direction. Growth, vision, ideation. Purple ambient gradients. Onboarding and planning screens.</div>
+      </div>
+      <div class="mentor-card forger">
+        <div class="mentor-mode">AI Mode · 02</div>
+        <div class="mentor-name">Forger</div>
+        <div class="mentor-desc">Amber Ignition direction. Execution, velocity, output. Warm glow. Sprint boards and delivery flows.</div>
+      </div>
+      <div class="mentor-card architect">
+        <div class="mentor-mode">AI Mode · 03</div>
+        <div class="mentor-name">Architect</div>
+        <div class="mentor-desc">Dark Matter direction. Structure, systems, precision. Blue signal. Dashboard, timeline, analytics.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-brand">Colony<span> ◆</span> Visual Direction v1.0</div>
+  <div class="footer-meta">THE COAST HOLDINGS LLC · APRIL 2026</div>
+</footer>
+
+</body>
+</html>

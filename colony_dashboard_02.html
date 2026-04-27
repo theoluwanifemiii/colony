@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — Direction 02: Cinematic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #060608;
+  --deep: #0c0c10;
+  --layer: #10101a;
+  --surface: #16161f;
+  --border: #1e1e2a;
+  --border-hi: #2a2a3a;
+  --text: #e8e4dc;
+  --text-2: #7a7680;
+  --text-3: #3c3a44;
+  --amber: #C9892A;
+  --amber-soft: rgba(201,137,42,0.12);
+  --amber-glow: rgba(201,137,42,0.06);
+  --amber-warm: rgba(201,137,42,0.25);
+  --red: #c04040;
+  --green: #3d7a54;
+  --blue: #3a5a80;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; overflow:hidden; background:var(--void); color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+/* FILM GRAIN texture via SVG */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.04;
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* SHELL: rail + full content */
+.shell { display:grid; grid-template-columns:56px 1fr; height:100vh; }
+
+/* SIDEBAR NAV — wider, more breathing room */
+.rail {
+  background:var(--deep);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center;
+  padding:22px 0; gap:4px;
+}
+.rail-logo { width:28px; height:28px; margin-bottom:24px; position:relative; }
+.rail-logo::after {
+  content:'';
+  position:absolute;
+  inset:-6px;
+  background:radial-gradient(circle, var(--amber-warm), transparent 70%);
+  border-radius:50%;
+  animation:logoGlow 3s ease-in-out infinite;
+}
+@keyframes logoGlow { 0%,100%{opacity:.4} 50%{opacity:.8} }
+.rail-logo svg { width:100%; height:100%; position:relative; z-index:1; }
+.ri { width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-3); transition:all .2s; border-radius:4px; position:relative; }
+.ri:hover { color:var(--text-2); background:var(--layer); }
+.ri.on { color:var(--amber); background:var(--amber-soft); }
+.ri.on::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:2px; height:20px; background:var(--amber); border-radius:0 2px 2px 0; box-shadow:0 0 8px var(--amber); }
+.ri svg { width:15px; height:15px; stroke-width:1.5; }
+.rdiv { width:22px; height:1px; background:var(--border); margin:8px 0; }
+
+/* MAIN PANEL */
+.main { display:grid; grid-template-rows:52px 1fr; overflow:hidden; }
+
+/* TOPBAR */
+.topbar {
+  background: linear-gradient(180deg, var(--deep) 0%, var(--void) 100%);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 28px; gap:8px;
+}
+.tb-logo-text { font-family:'Inter',sans-serif; font-size:15px; font-weight:800; letter-spacing:-.02em; color:var(--text); }
+.tb-logo-text span { color:var(--amber); }
+.tb-sep { color:var(--border-hi); margin:0 10px; }
+.tb-section { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-2); }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:16px; }
+.tb-sprint { background:var(--amber-soft); border:1px solid var(--amber-warm); padding:4px 10px; font-size:10px; letter-spacing:.1em; color:var(--amber); border-radius:2px; }
+.tb-av { width:30px; height:30px; border-radius:50%; border:2px solid var(--amber); background:var(--layer); display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; font-size:11px; font-weight:800; color:var(--amber); box-shadow:0 0 12px var(--amber-warm); }
+
+/* CONTENT */
+.content { display:grid; grid-template-columns:1fr 280px; overflow:hidden; }
+
+/* === LEFT PANEL === */
+.left-panel { display:grid; grid-template-rows:auto auto 1fr auto; overflow:hidden; border-right:1px solid var(--border); }
+
+/* CINEMATIC HEADER with huge type and ambient glow */
+.cine-header {
+  padding:28px 32px 24px;
+  background: linear-gradient(180deg, var(--deep) 0%, var(--void) 100%);
+  border-bottom:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.cine-header::before {
+  content:'';
+  position:absolute;
+  top:-60px; left:-40px;
+  width:320px; height:200px;
+  background:radial-gradient(ellipse, rgba(201,137,42,0.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cine-date { font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+.cine-title { font-family:'Inter',sans-serif; font-size:42px; font-weight:800; letter-spacing:-.04em; line-height:.95; color:var(--text); }
+.cine-title em { color:var(--amber); font-style:normal; }
+.cine-sub { margin-top:12px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); }
+
+/* LETTERBOX DIVIDER */
+.lb-div {
+  height:3px;
+  background: linear-gradient(90deg, var(--amber) 0%, transparent 60%);
+  flex-shrink:0;
+}
+
+/* CINEMATIC KPI ROW — giant numbers with warm glow */
+.kpi-cinema {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  border-bottom:1px solid var(--border);
+  background:var(--void);
+  flex-shrink:0;
+}
+.kpi-c {
+  padding:20px 24px;
+  border-right:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.kpi-c:last-child { border-right:none; }
+.kpi-c::before {
+  content:'';
+  position:absolute;
+  bottom:-20px; left:50%;
+  transform:translateX(-50%);
+  width:80%;
+  height:60px;
+  background:radial-gradient(ellipse, var(--amber-glow) 0%, transparent 70%);
+  pointer-events:none;
+}
+.kpi-c-lbl { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px; }
+.kpi-c-num { font-family:'Inter',sans-serif; font-size:52px; font-weight:800; letter-spacing:-.05em; line-height:.9; color:var(--text); }
+.kpi-c.amb .kpi-c-num { color:var(--amber); text-shadow:0 0 40px rgba(201,137,42,0.3); }
+.kpi-c.red .kpi-c-num { color:var(--red); text-shadow:0 0 30px rgba(192,64,64,0.3); }
+.kpi-c-delta { margin-top:6px; font-size:9px; color:var(--text-3); }
+.kpi-c-delta.up { color:var(--green); }
+.kpi-c-delta.dn { color:var(--red); }
+
+/* TASK AREA — breathing room, cinematic rows */
+.task-area { overflow:hidden; display:flex; flex-direction:column; }
+.task-cinema-header {
+  padding:14px 32px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+  background:var(--deep);
+  flex-shrink:0;
+}
+.tc-lbl { font-family:'Inter',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); }
+.tc-cnt { font-size:10px; color:var(--amber); background:var(--amber-soft); border:1px solid var(--amber-warm); padding:1px 6px; border-radius:2px; }
+.tc-new { margin-left:auto; font-size:10px; color:var(--amber); cursor:pointer; display:flex; align-items:center; gap:4px; }
+.tc-new::before { content:'+'; font-family:'Inter',sans-serif; font-weight:800; font-size:14px; }
+
+/* filter tabs */
+.tc-filters { display:flex; gap:0; border-bottom:1px solid var(--border); background:var(--void); flex-shrink:0; }
+.tc-flt { padding:8px 18px; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); cursor:pointer; border-bottom:2px solid transparent; transition:all .15s; }
+.tc-flt.on { color:var(--amber); border-bottom-color:var(--amber); }
+.tc-flt:hover:not(.on) { color:var(--text-2); }
+
+.task-scroll { flex:1; overflow-y:auto; padding:0; }
+.task-scroll::-webkit-scrollbar { width:2px; }
+.task-scroll::-webkit-scrollbar-thumb { background:var(--border-hi); }
+
+/* CINEMATIC TASK ROW — more vertical space, atmospheric */
+.task-row-c {
+  padding:16px 32px;
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:20px 1fr auto auto auto;
+  gap:14px;
+  align-items:center;
+  cursor:pointer;
+  transition:all .15s;
+  position:relative;
+}
+.task-row-c:hover { background:var(--layer); }
+.task-row-c.hl {
+  background: linear-gradient(90deg, var(--amber-soft) 0%, transparent 60%);
+  border-left:2px solid var(--amber);
+  padding-left:30px;
+}
+
+.tc-pri { width:2px; height:20px; border-radius:1px; }
+.tcp-c { background:var(--red); box-shadow:0 0 6px rgba(192,64,64,0.5); }
+.tcp-h { background:var(--amber); box-shadow:0 0 6px rgba(201,137,42,0.4); }
+.tcp-m { background:var(--blue); }
+.tcp-l { background:var(--border-hi); }
+
+.tc-main { }
+.tc-name { font-family:'Inter',sans-serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:3px; }
+.tc-name.done { color:var(--text-3); text-decoration:line-through; font-weight:400; }
+.tc-meta { font-size:10px; color:var(--text-3); display:flex; gap:10px; }
+.tc-meta span { display:flex; align-items:center; gap:3px; }
+
+.tc-badge { font-size:8px; letter-spacing:.1em; padding:2px 6px; border-radius:2px; text-transform:uppercase; font-weight:500; }
+.tc-badge.ai { background:var(--amber-soft); color:var(--amber); border:1px solid var(--amber-warm); }
+
+.tc-status { text-align:right; }
+.cst { display:inline-flex; align-items:center; gap:4px; font-size:9px; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:2px; }
+.cst::before { content:''; width:5px; height:5px; border-radius:50%; }
+.cst.todo { color:var(--text-3); background:var(--layer); } .cst.todo::before { background:var(--text-3); }
+.cst.prog { color:var(--amber); background:var(--amber-soft); } .cst.prog::before { background:var(--amber); }
+.cst.rev { color:var(--blue); background:rgba(58,90,128,0.15); } .cst.rev::before { background:var(--blue); }
+.cst.done { color:var(--green); background:rgba(61,122,84,0.12); } .cst.done::before { background:var(--green); }
+.cst.blk { color:var(--red); background:rgba(192,64,64,0.12); } .cst.blk::before { background:var(--red); }
+
+.tc-due { font-size:10px; color:var(--text-3); text-align:right; white-space:nowrap; }
+.tc-due.ov { color:var(--red); }
+.tc-due.sn { color:var(--amber); }
+.tc-av { width:22px; height:22px; border-radius:50%; background:var(--surface); border:1px solid var(--border-hi); display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; font-size:8px; font-weight:700; color:var(--text-2); }
+
+/* SPRINT BOTTOM BAR */
+.sprint-cinema {
+  border-top:2px solid var(--border);
+  background: linear-gradient(180deg, var(--layer) 0%, var(--void) 100%);
+  padding:16px 32px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:24px;
+  align-items:center;
+  flex-shrink:0;
+}
+.sc-id { font-family:'Inter',sans-serif; font-size:22px; font-weight:800; letter-spacing:-.03em; color:var(--text); }
+.sc-meta { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); margin-top:2px; }
+.sc-bar-wrap { }
+.sc-bar-info { display:flex; justify-content:space-between; font-size:9px; color:var(--text-3); margin-bottom:6px; }
+.sc-bar-info strong { color:var(--amber); }
+.sc-bar { height:3px; background:var(--border); border-radius:2px; position:relative; }
+.sc-fill { position:absolute; top:0; left:0; height:100%; width:62%; border-radius:2px; background: linear-gradient(90deg, var(--amber), rgba(201,137,42,0.5)); box-shadow:0 0 8px rgba(201,137,42,0.3); }
+.sc-ticks { display:flex; justify-content:space-between; font-size:8px; color:var(--text-3); margin-top:4px; }
+.sc-stats { display:grid; grid-template-columns:repeat(4,auto); gap:16px; }
+.sc-stat { text-align:center; }
+.sc-n { font-family:'Inter',sans-serif; font-size:22px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+.sc-n.w { color:var(--text); }
+.sc-n.a { color:var(--amber); }
+.sc-n.r { color:var(--red); }
+.sc-n.d { color:var(--text-3); }
+.sc-l { font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); margin-top:2px; }
+
+/* === RIGHT PANEL === */
+.right-panel { display:flex; flex-direction:column; overflow:hidden; background:var(--void); }
+
+/* project list */
+.rp-hd { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; background:var(--deep); flex-shrink:0; }
+.rp-lbl { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); }
+.rp-cnt { font-size:9px; color:var(--amber); background:var(--amber-soft); border:1px solid var(--amber-warm); padding:1px 5px; border-radius:2px; }
+.rp-act { margin-left:auto; font-size:9px; color:var(--amber); cursor:pointer; }
+.proj-scroll { flex:1; overflow-y:auto; }
+.proj-scroll::-webkit-scrollbar { width:2px; }
+.proj-scroll::-webkit-scrollbar-thumb { background:var(--border-hi); }
+
+/* CINEMATIC PROJECT CARD */
+.proj-card {
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:background .15s;
+  position:relative;
+}
+.proj-card:hover { background:var(--layer); }
+.proj-card.on { background:var(--layer); }
+.proj-card.on::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--amber); box-shadow:0 0 8px var(--amber-warm); }
+.pc-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.pc-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.pc-name { font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--text); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc-pct { font-family:'Inter',sans-serif; font-size:13px; font-weight:800; color:var(--text-2); }
+.pc-bar { height:2px; background:var(--border); border-radius:2px; margin-bottom:5px; }
+.pc-fill { height:100%; border-radius:2px; box-shadow:0 0 4px rgba(255,255,255,0.1); }
+.pc-meta { font-size:9px; color:var(--text-3); display:flex; gap:8px; }
+
+/* AI PANEL */
+.ai-panel {
+  border-top:1px solid var(--border);
+  padding:14px 20px;
+  background: linear-gradient(180deg, var(--layer) 0%, var(--deep) 100%);
+  flex-shrink:0;
+  position:relative;
+  overflow:hidden;
+}
+.ai-panel::before {
+  content:'';
+  position:absolute;
+  top:-30px; right:-20px;
+  width:100px; height:80px;
+  background:radial-gradient(ellipse, var(--amber-glow) 0%, transparent 70%);
+}
+.ai-hd { display:flex; align-items:center; gap:7px; margin-bottom:10px; }
+.ai-badge { font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); background:var(--amber-soft); border:1px solid var(--amber-warm); padding:2px 5px; border-radius:2px; }
+.ai-lbl { font-family:'Inter',sans-serif; font-size:10px; font-weight:700; color:var(--text-2); letter-spacing:.1em; text-transform:uppercase; }
+.ai-item { padding:6px 0; border-bottom:1px solid var(--border); font-size:10px; color:var(--text-2); line-height:1.45; display:flex; gap:7px; }
+.ai-item:last-child { border-bottom:none; padding-bottom:0; }
+.ai-arr { color:var(--amber); flex-shrink:0; }
+
+/* RISK */
+.risk-panel { border-top:1px solid var(--border); flex-shrink:0; }
+.risk-row { padding:8px 20px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); }
+.risk-row:last-child { border-bottom:none; }
+.risk-indicator { width:3px; height:24px; border-radius:2px; flex-shrink:0; }
+.ri-h { background:var(--red); box-shadow:0 0 6px rgba(192,64,64,0.5); }
+.ri-m { background:var(--amber); box-shadow:0 0 6px rgba(201,137,42,0.3); }
+.ri-l { background:var(--green); }
+.risk-info { }
+.risk-lv { font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+.risk-desc { font-size:10px; color:var(--text-2); }
+
+/* NOTIF */
+.notif-panel { border-top:1px solid var(--border); flex-shrink:0; }
+.notif-hd { padding:8px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.notif-cnt { font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); }
+.notif-cnt strong { color:var(--amber); }
+.notif-clr { font-size:9px; color:var(--amber); cursor:pointer; }
+.notif-item { padding:8px 20px; display:flex; gap:8px; align-items:flex-start; border-bottom:1px solid var(--border); font-size:10px; color:var(--text-3); line-height:1.4; }
+.ndot { width:4px; height:4px; border-radius:50%; background:var(--amber); box-shadow:0 0 4px var(--amber-warm); margin-top:4px; flex-shrink:0; }
+.ndot.rd { background:var(--border-hi); box-shadow:none; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.cine-header { animation:fadeUp .4s ease both; }
+.kpi-cinema { animation:fadeUp .45s .05s ease both; }
+.task-area { animation:fadeUp .5s .1s ease both; }
+.right-panel { animation:fadeUp .5s .15s ease both; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- RAIL -->
+  <nav class="rail">
+    <div class="rail-logo">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5" fill="none" stroke="#C9892A" stroke-width="1.5"/>
+        <polygon points="12,5.5 18.5,9 18.5,15 12,18.5 5.5,15 5.5,9" fill="none" stroke="#C9892A" stroke-width="1" opacity="0.5"/>
+        <circle cx="12" cy="12" r="2" fill="#C9892A"/>
+      </svg>
+    </div>
+    <div class="ri on" title="Dashboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></div>
+    <div class="ri" title="Tasks"><svg viewBox="0 0 16 16" fill="currentColor" stroke="none"><rect x="2" y="3" width="12" height="1.2" opacity=".5"/><rect x="2" y="7" width="9" height="1.2" opacity=".5"/><rect x="2" y="11" width="11" height="1.2" opacity=".5"/></svg></div>
+    <div class="ri" title="Projects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 12V6l6-4 6 4v6l-6 2-6-2z"/></svg></div>
+    <div class="ri" title="Board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="2" width="3" height="12"/><rect x="6.5" y="2" width="3" height="8"/><rect x="11" y="2" width="3" height="10"/></svg></div>
+    <div class="rdiv"></div>
+    <div class="ri" title="Sprints"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2L14 8L8 14L2 8Z"/></svg></div>
+    <div class="ri" title="CRM"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+    <div class="ri" title="KPIs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><polyline points="2,12 5,7 8,10 11,4 14,7"/></svg></div>
+    <div class="ri" title="Risks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2L14 13H2Z"/><line x1="8" y1="6" x2="8" y2="9"/><circle cx="8" cy="11" r=".5" fill="currentColor" stroke="none"/></svg></div>
+    <div class="rdiv"></div>
+    <div class="ri" title="Insights"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="7" r="4"/><path d="M6 11.5L8 14L10 11.5"/></svg></div>
+    <div class="ri" title="Notifs" style="margin-top:auto"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2a4 4 0 0 1 4 4v3l1.5 2h-11L4 9V6a4 4 0 0 1 4-4z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></div>
+  </nav>
+
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="tb-logo-text">Colony<span>.</span></div>
+      <span class="tb-sep">/</span>
+      <div class="tb-section">Overview</div>
+      <div class="tb-right">
+        <div class="tb-sprint">SPRINT 04 · LIVE</div>
+        <div class="tb-av">O</div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <!-- LEFT PANEL -->
+      <div class="left-panel">
+
+        <!-- CINEMATIC HEADER -->
+        <div class="cine-header">
+          <div class="cine-date">Monday, 27 April 2026 · Week 17</div>
+          <div class="cine-title">Good morning,<br><em>Olu.</em></div>
+          <div class="cine-sub">4 active sprints · 3 blocked · 8 days remaining</div>
+        </div>
+
+        <!-- LETTERBOX DIVIDER -->
+        <div class="lb-div"></div>
+
+        <!-- KPI CINEMA ROW -->
+        <div class="kpi-cinema">
+          <div class="kpi-c amb">
+            <div class="kpi-c-lbl">Active Tasks</div>
+            <div class="kpi-c-num">48</div>
+            <div class="kpi-c-delta up">↑ 6 this week</div>
+          </div>
+          <div class="kpi-c">
+            <div class="kpi-c-lbl">Completed</div>
+            <div class="kpi-c-num">127</div>
+            <div class="kpi-c-delta up">↑ 14 this sprint</div>
+          </div>
+          <div class="kpi-c">
+            <div class="kpi-c-lbl">Velocity</div>
+            <div class="kpi-c-num">84<span style="font-size:24px;opacity:.4">%</span></div>
+            <div class="kpi-c-delta up">↑ 8% vs avg</div>
+          </div>
+          <div class="kpi-c red">
+            <div class="kpi-c-lbl">Blockers</div>
+            <div class="kpi-c-num">3</div>
+            <div class="kpi-c-delta dn">2 critical</div>
+          </div>
+        </div>
+
+        <!-- TASK AREA -->
+        <div class="task-area">
+          <div class="task-cinema-header">
+            <span class="tc-lbl">Tasks</span>
+            <span class="tc-cnt">48 open</span>
+            <span class="tc-new">New Task</span>
+          </div>
+          <div class="tc-filters">
+            <div class="tc-flt on">All</div>
+            <div class="tc-flt">Mine</div>
+            <div class="tc-flt">Blocked</div>
+            <div class="tc-flt">Today</div>
+          </div>
+          <div class="task-scroll">
+            <div class="task-row-c hl">
+              <div class="tc-pri tcp-c"></div>
+              <div class="tc-main">
+                <div class="tc-name">Redesign authentication flow <span class="tc-badge ai">AI</span></div>
+                <div class="tc-meta"><span>Platform</span><span>James D.</span></div>
+              </div>
+              <div class="tc-av">JD</div>
+              <div class="tc-status"><span class="cst prog">In Progress</span></div>
+              <div class="tc-due sn">Apr 29</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-h"></div>
+              <div class="tc-main">
+                <div class="tc-name">Sprint planning document v2</div>
+                <div class="tc-meta"><span>Operations</span><span>Sarah A.</span></div>
+              </div>
+              <div class="tc-av">SA</div>
+              <div class="tc-status"><span class="cst rev">In Review</span></div>
+              <div class="tc-due sn">Apr 30</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-h"></div>
+              <div class="tc-main">
+                <div class="tc-name">KPI dashboard data pipeline <span class="tc-badge ai">AI</span></div>
+                <div class="tc-meta"><span>Analytics</span><span>Mike K.</span></div>
+              </div>
+              <div class="tc-av">MK</div>
+              <div class="tc-status"><span class="cst prog">In Progress</span></div>
+              <div class="tc-due">May 3</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-c"></div>
+              <div class="tc-main">
+                <div class="tc-name">Fix payment gateway timeout</div>
+                <div class="tc-meta"><span>Platform</span><span>Tom L.</span></div>
+              </div>
+              <div class="tc-av">TL</div>
+              <div class="tc-status"><span class="cst blk">Blocked</span></div>
+              <div class="tc-due ov">Apr 26 ↑</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-m"></div>
+              <div class="tc-main">
+                <div class="tc-name">CRM contact import feature</div>
+                <div class="tc-meta"><span>CRM</span><span>Aisha L.</span></div>
+              </div>
+              <div class="tc-av">AL</div>
+              <div class="tc-status"><span class="cst todo">To Do</span></div>
+              <div class="tc-due">May 7</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-m"></div>
+              <div class="tc-main">
+                <div class="tc-name">Risk register quarterly review</div>
+                <div class="tc-meta"><span>Operations</span><span>Olu R.</span></div>
+              </div>
+              <div class="tc-av">RO</div>
+              <div class="tc-status"><span class="cst todo">To Do</span></div>
+              <div class="tc-due">May 10</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-h"></div>
+              <div class="tc-main">
+                <div class="tc-name">API rate limiter implementation</div>
+                <div class="tc-meta"><span>Platform</span><span>James D.</span></div>
+              </div>
+              <div class="tc-av">JD</div>
+              <div class="tc-status"><span class="cst prog">In Progress</span></div>
+              <div class="tc-due sn">May 1</div>
+            </div>
+            <div class="task-row-c">
+              <div class="tc-pri tcp-l"></div>
+              <div class="tc-main">
+                <div class="tc-name done">Setup CI/CD pipeline</div>
+                <div class="tc-meta"><span>Platform</span><span>Mike K.</span></div>
+              </div>
+              <div class="tc-av">MK</div>
+              <div class="tc-status"><span class="cst done">Done</span></div>
+              <div class="tc-due">Apr 25</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPRINT CINEMA BAR -->
+        <div class="sprint-cinema">
+          <div>
+            <div class="sc-id">Sprint 04</div>
+            <div class="sc-meta">Apr 21 – May 4 · 8 days left</div>
+          </div>
+          <div class="sc-bar-wrap">
+            <div class="sc-bar-info"><span>Progress</span><strong>62% complete</strong></div>
+            <div class="sc-bar"><div class="sc-fill"></div></div>
+            <div class="sc-ticks"><span>Day 1</span><span>↑ Now</span><span>Day 14</span></div>
+          </div>
+          <div class="sc-stats">
+            <div class="sc-stat"><div class="sc-n w">24</div><div class="sc-l">Done</div></div>
+            <div class="sc-stat"><div class="sc-n a">12</div><div class="sc-l">Active</div></div>
+            <div class="sc-stat"><div class="sc-n r">3</div><div class="sc-l">Blocked</div></div>
+            <div class="sc-stat"><div class="sc-n d">39</div><div class="sc-l">Total</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+        <div class="rp-hd">
+          <span class="rp-lbl">Projects</span>
+          <span class="rp-cnt">9</span>
+          <span class="rp-act">View All</span>
+        </div>
+        <div class="proj-scroll">
+          <div class="proj-card on">
+            <div class="pc-top"><div class="pc-dot" style="background:var(--amber);box-shadow:0 0 6px var(--amber-warm)"></div><div class="pc-name">Colony Platform</div><div class="pc-pct">68%</div></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:68%;background:linear-gradient(90deg,var(--amber),rgba(201,137,42,0.5))"></div></div>
+            <div class="pc-meta"><span>14 tasks</span><span>·</span><span style="color:var(--red)">3 blocked</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="pc-top"><div class="pc-dot" style="background:#3a5a80"></div><div class="pc-name">CRM Module</div><div class="pc-pct">45%</div></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:45%;background:#3a5a80"></div></div>
+            <div class="pc-meta"><span>8 tasks</span><span>·</span><span>on track</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="pc-top"><div class="pc-dot" style="background:var(--green)"></div><div class="pc-name">Analytics Pipeline</div><div class="pc-pct">82%</div></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:82%;background:var(--green)"></div></div>
+            <div class="pc-meta"><span>6 tasks</span><span>·</span><span style="color:var(--green)">ahead</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="pc-top"><div class="pc-dot" style="background:#6b4fa0"></div><div class="pc-name">Marketing Site</div><div class="pc-pct">30%</div></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:30%;background:#6b4fa0"></div></div>
+            <div class="pc-meta"><span>5 tasks</span><span>·</span><span>on track</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="pc-top"><div class="pc-dot" style="background:var(--red)"></div><div class="pc-name">Mobile App v2</div><div class="pc-pct">22%</div></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:22%;background:var(--red)"></div></div>
+            <div class="pc-meta"><span>11 tasks</span><span>·</span><span style="color:var(--red)">at risk</span></div>
+          </div>
+        </div>
+
+        <!-- RISKS -->
+        <div class="risk-panel">
+          <div class="rp-hd" style="border-top:1px solid var(--border)"><span class="rp-lbl">Risks</span><span class="rp-cnt" style="color:var(--red);border-color:rgba(192,64,64,0.3);background:rgba(192,64,64,0.1)">3</span></div>
+          <div class="risk-row"><div class="risk-indicator ri-h"></div><div class="risk-info"><div class="risk-lv">High</div><div class="risk-desc">Payment gateway timeout</div></div></div>
+          <div class="risk-row"><div class="risk-indicator ri-m"></div><div class="risk-info"><div class="risk-lv">Medium</div><div class="risk-desc">Mobile deadline slipping</div></div></div>
+          <div class="risk-row"><div class="risk-indicator ri-l"></div><div class="risk-info"><div class="risk-lv">Low</div><div class="risk-desc">API quota 78% used</div></div></div>
+        </div>
+
+        <!-- AI -->
+        <div class="ai-panel">
+          <div class="ai-hd"><span class="ai-badge">Gemini</span><span class="ai-lbl">AI Insights</span></div>
+          <div class="ai-item"><span class="ai-arr">→</span><span>Sprint velocity 8% above average. Consider scope expansion for S05.</span></div>
+          <div class="ai-item"><span class="ai-arr">→</span><span>Payment gateway is highest risk item. Escalate today.</span></div>
+          <div class="ai-item"><span class="ai-arr">→</span><span>James has 6 open tasks. Redistribute before May 1.</span></div>
+        </div>
+
+        <!-- NOTIF -->
+        <div class="notif-panel">
+          <div class="notif-hd"><span class="notif-cnt"><strong>4</strong> new</span><span class="notif-clr">Mark all read</span></div>
+          <div class="notif-item"><div class="ndot"></div><span>Tom flagged payment gateway <strong style="color:var(--red)">CRITICAL</strong></span></div>
+          <div class="notif-item"><div class="ndot"></div><span>Sprint 04 review: May 4, 10am</span></div>
+          <div class="notif-item"><div class="ndot rd"></div><span>KPI dashboard merged to main</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

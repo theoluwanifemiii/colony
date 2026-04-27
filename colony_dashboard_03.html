@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — Direction 03: Depth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070f;
+  --amber: #C9892A;
+  --amber-soft: rgba(201,137,42,0.1);
+  --amber-glow: rgba(201,137,42,0.06);
+  --red: #d44040;
+  --green: #3daa68;
+  --blue: #4070c0;
+  --purple: #7060d0;
+  --text: #ece8e0;
+  --text-2: #7a7580;
+  --text-3: rgba(255,255,255,0.18);
+
+  /* GLASS LAYERS — 3 elevation levels */
+  /* L1: deepest, background cards */
+  --glass-1-bg: rgba(255,255,255,0.03);
+  --glass-1-border: rgba(255,255,255,0.06);
+  --glass-1-blur: 12px;
+
+  /* L2: mid elevation cards */
+  --glass-2-bg: rgba(255,255,255,0.06);
+  --glass-2-border: rgba(255,255,255,0.1);
+  --glass-2-blur: 20px;
+
+  /* L3: foreground / active elements */
+  --glass-3-bg: rgba(255,255,255,0.09);
+  --glass-3-border: rgba(255,255,255,0.16);
+  --glass-3-blur: 30px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body {
+  height:100%; overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+}
+
+/* AMBIENT LIGHT SOURCES */
+body::before, body::after, .bg-light-3 {
+  content:'';
+  position:fixed;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+}
+body::before {
+  /* Amber warm light — top left */
+  top:-120px; left:-80px;
+  width:500px; height:500px;
+  background:radial-gradient(circle, rgba(201,137,42,0.12) 0%, transparent 65%);
+}
+body::after {
+  /* Blue cool light — bottom right */
+  bottom:-100px; right:-60px;
+  width:450px; height:450px;
+  background:radial-gradient(circle, rgba(64,112,192,0.10) 0%, transparent 65%);
+}
+.bg-light-3 {
+  /* Purple light — center */
+  top:40%; left:35%;
+  width:300px; height:300px;
+  background:radial-gradient(circle, rgba(112,96,208,0.07) 0%, transparent 65%);
+}
+
+/* MAIN LAYOUT: nav + content */
+.shell {
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns:64px 1fr;
+  height:100vh;
+}
+
+/* GLASS NAV */
+.rail {
+  background:var(--glass-2-bg);
+  backdrop-filter:blur(var(--glass-2-blur));
+  -webkit-backdrop-filter:blur(var(--glass-2-blur));
+  border-right:1px solid var(--glass-2-border);
+  display:flex; flex-direction:column; align-items:center;
+  padding:20px 0; gap:4px;
+  position:relative; z-index:2;
+}
+.rail-logo { width:28px; height:28px; margin-bottom:24px; }
+.rail-logo svg { width:100%; height:100%; }
+.ri {
+  width:38px; height:38px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-3); transition:all .2s;
+  border-radius:10px; position:relative;
+}
+.ri:hover { color:var(--text-2); background:var(--glass-1-bg); }
+.ri.on {
+  color:var(--amber);
+  background:var(--amber-soft);
+  box-shadow:0 0 20px rgba(201,137,42,0.15);
+}
+.ri svg { width:15px; height:15px; stroke-width:1.5; }
+.rdiv { width:20px; height:1px; background:var(--glass-1-border); margin:8px 0; }
+
+/* MAIN */
+.main {
+  display:grid;
+  grid-template-rows:56px 1fr;
+  overflow:hidden;
+  position:relative; z-index:1;
+}
+
+/* GLASS TOPBAR */
+.topbar {
+  background:var(--glass-2-bg);
+  backdrop-filter:blur(var(--glass-2-blur));
+  -webkit-backdrop-filter:blur(var(--glass-2-blur));
+  border-bottom:1px solid var(--glass-2-border);
+  display:flex; align-items:center; padding:0 24px; gap:12px;
+}
+.tb-wordmark { font-family:'Inter',sans-serif; font-size:16px; font-weight:800; letter-spacing:-.02em; }
+.tb-wordmark span { color:var(--amber); }
+.tb-page { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); padding-left:12px; border-left:1px solid var(--glass-2-border); }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+.tb-pill {
+  font-size:9px; letter-spacing:.1em; text-transform:uppercase;
+  padding:5px 10px; border-radius:20px;
+  background:var(--amber-soft);
+  border:1px solid rgba(201,137,42,0.2);
+  color:var(--amber);
+  animation:pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow { 0%,100%{box-shadow:0 0 0 transparent} 50%{box-shadow:0 0 12px rgba(201,137,42,0.2)} }
+.tb-av {
+  width:32px; height:32px; border-radius:50%;
+  background:var(--glass-3-bg);
+  border:1.5px solid var(--amber);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Inter',sans-serif; font-size:12px; font-weight:800;
+  color:var(--amber);
+  box-shadow:0 0 16px rgba(201,137,42,0.25);
+}
+
+/* ═══ CONTENT: asymmetric depth grid ═══ */
+.content {
+  padding:20px;
+  display:grid;
+  grid-template-columns:1fr 1fr 260px;
+  grid-template-rows:auto 1fr auto;
+  gap:14px;
+  overflow:hidden;
+}
+
+/* ─── GLASS CARD MIXIN ─── */
+.g1 { /* background layer */
+  background:var(--glass-1-bg);
+  backdrop-filter:blur(var(--glass-1-blur));
+  -webkit-backdrop-filter:blur(var(--glass-1-blur));
+  border:1px solid var(--glass-1-border);
+  border-radius:16px;
+}
+.g2 { /* mid layer */
+  background:var(--glass-2-bg);
+  backdrop-filter:blur(var(--glass-2-blur));
+  -webkit-backdrop-filter:blur(var(--glass-2-blur));
+  border:1px solid var(--glass-2-border);
+  border-radius:16px;
+}
+.g3 { /* foreground layer */
+  background:var(--glass-3-bg);
+  backdrop-filter:blur(var(--glass-3-blur));
+  -webkit-backdrop-filter:blur(var(--glass-3-blur));
+  border:1px solid var(--glass-3-border);
+  border-radius:16px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ─── HEADER CARD — spans col 1+2 ─── */
+.hdr-card {
+  grid-column:1 / 3;
+  grid-row:1;
+  padding:20px 24px;
+  display:flex; align-items:center; gap:20px;
+  position:relative; overflow:hidden;
+}
+.hdr-card::before {
+  content:'';
+  position:absolute; top:-30px; right:60px;
+  width:200px; height:120px;
+  background:radial-gradient(ellipse, rgba(201,137,42,0.08) 0%, transparent 70%);
+}
+.hdr-title { font-family:'Inter',sans-serif; font-size:26px; font-weight:800; letter-spacing:-.03em; color:var(--text); }
+.hdr-title em { color:var(--amber); font-style:normal; }
+.hdr-sub { font-size:10px; color:var(--text-3); letter-spacing:.08em; margin-top:2px; text-transform:uppercase; }
+.hdr-kpis { display:flex; gap:24px; margin-left:auto; }
+.hdr-kpi { text-align:center; }
+.hdr-kpi-n { font-family:'Inter',sans-serif; font-size:28px; font-weight:800; letter-spacing:-.04em; line-height:1; }
+.hdr-kpi-n.a { color:var(--amber); text-shadow:0 0 20px rgba(201,137,42,0.4); }
+.hdr-kpi-n.r { color:var(--red); text-shadow:0 0 20px rgba(212,64,64,0.4); }
+.hdr-kpi-n.g { color:var(--green); }
+.hdr-kpi-l { font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); margin-top:2px; }
+.hdr-kpi-d { font-size:9px; margin-top:1px; }
+.hdr-kpi-d.u { color:var(--green); }
+.hdr-kpi-d.d { color:var(--red); }
+
+/* separator */
+.hdr-sep { width:1px; height:40px; background:var(--glass-2-border); flex-shrink:0; }
+
+/* ─── SPRINT CARD — first item inside right-col ─── */
+.sprint-card {
+  padding:18px 20px;
+  position:relative; overflow:hidden;
+  flex-shrink:0;
+}
+.sprint-card::before {
+  content:'';
+  position:absolute; bottom:-20px; left:50%;
+  transform:translateX(-50%);
+  width:120px; height:60px;
+  background:radial-gradient(ellipse, rgba(201,137,42,0.08), transparent 70%);
+}
+.sp-name { font-family:'Inter',sans-serif; font-size:14px; font-weight:800; letter-spacing:-.02em; color:var(--text); margin-bottom:2px; }
+.sp-dates { font-size:9px; color:var(--text-3); letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px; }
+.sp-ring-wrap { display:flex; align-items:center; gap:16px; }
+.sp-ring { position:relative; width:56px; height:56px; flex-shrink:0; }
+.sp-ring svg { width:56px; height:56px; transform:rotate(-90deg); }
+.sp-ring-pct {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Inter',sans-serif; font-size:13px; font-weight:800; color:var(--amber);
+}
+.sp-breakdown { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1; }
+.sp-bd { }
+.sp-bd-n { font-family:'Inter',sans-serif; font-size:18px; font-weight:800; letter-spacing:-.03em; }
+.sp-bd-l { font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); }
+
+/* ─── TASKS CARD — col 1, row 2 ─── */
+.tasks-card { grid-column:1; grid-row:2; display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+.card-hd { padding:14px 18px; border-bottom:1px solid var(--glass-1-border); display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.card-lbl { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); }
+.card-cnt { font-size:9px; padding:1px 6px; border-radius:8px; background:var(--amber-soft); color:var(--amber); border:1px solid rgba(201,137,42,0.2); }
+.card-act { margin-left:auto; font-size:9px; color:var(--amber); cursor:pointer; }
+.task-list { flex:1; overflow-y:auto; padding:8px 0; }
+.task-list::-webkit-scrollbar { width:2px; }
+.task-list::-webkit-scrollbar-thumb { background:var(--glass-2-border); border-radius:2px; }
+
+/* GLASS TASK ITEM */
+.task-item {
+  margin:0 10px 6px;
+  padding:10px 14px;
+  border-radius:10px;
+  background:var(--glass-1-bg);
+  border:1px solid var(--glass-1-border);
+  cursor:pointer;
+  transition:all .2s;
+  display:flex; align-items:center; gap:10px;
+}
+.task-item:hover { background:var(--glass-2-bg); border-color:var(--glass-2-border); transform:translateY(-1px); }
+.task-item.hl {
+  background:var(--glass-3-bg);
+  border-color:rgba(201,137,42,0.3);
+  box-shadow:0 4px 16px rgba(0,0,0,0.2), 0 0 0 1px rgba(201,137,42,0.1) inset;
+}
+.ti-pri { width:3px; height:20px; border-radius:2px; flex-shrink:0; }
+.tc { background:var(--red); box-shadow:0 0 5px rgba(212,64,64,0.6); }
+.th { background:var(--amber); box-shadow:0 0 5px rgba(201,137,42,0.5); }
+.tm { background:var(--blue); }
+.tl { background:var(--glass-2-border); }
+.ti-main { flex:1; min-width:0; }
+.ti-name { font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+.ti-name.done { color:var(--text-3); text-decoration:line-through; font-weight:400; }
+.ti-meta { font-size:9px; color:var(--text-3); display:flex; gap:8px; }
+.ti-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.ti-av { width:20px; height:20px; border-radius:50%; background:var(--glass-2-bg); border:1px solid var(--glass-2-border); display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; font-size:7px; font-weight:700; color:var(--text-2); }
+.ti-due { font-size:9px; color:var(--text-3); }
+.ti-due.ov { color:var(--red); }
+.ti-due.sn { color:var(--amber); }
+
+/* status pill */
+.spill { display:inline-flex; align-items:center; gap:3px; font-size:8px; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:6px; }
+.spill::before { content:''; width:4px; height:4px; border-radius:50%; }
+.sp-todo { background:rgba(255,255,255,0.04); color:var(--text-3); } .sp-todo::before { background:var(--text-3); }
+.sp-prog { background:var(--amber-soft); color:var(--amber); } .sp-prog::before { background:var(--amber); }
+.sp-rev { background:rgba(64,112,192,0.12); color:var(--blue); } .sp-rev::before { background:var(--blue); }
+.sp-done { background:rgba(61,170,104,0.12); color:var(--green); } .sp-done::before { background:var(--green); }
+.sp-blk { background:rgba(212,64,64,0.12); color:var(--red); } .sp-blk::before { background:var(--red); }
+
+/* ─── PROJECTS CARD — col 2, row 2 ─── */
+.projects-card { grid-column:2; grid-row:2; display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+.proj-grid { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+.proj-grid::-webkit-scrollbar { width:2px; }
+.proj-grid::-webkit-scrollbar-thumb { background:var(--glass-2-border); border-radius:2px; }
+
+/* GLASS PROJECT CARD */
+.proj-item {
+  padding:14px 16px;
+  border-radius:12px;
+  background:var(--glass-1-bg);
+  border:1px solid var(--glass-1-border);
+  cursor:pointer; transition:all .2s;
+}
+.proj-item:hover { background:var(--glass-2-bg); border-color:var(--glass-2-border); transform:translateY(-1px); }
+.proj-item.on { background:var(--glass-3-bg); border-color:var(--glass-3-border); box-shadow:0 8px 24px rgba(0,0,0,0.2); }
+.pi-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.pi-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.pi-name { font-family:'Inter',sans-serif; font-size:13px; font-weight:700; color:var(--text); flex:1; }
+.pi-pct { font-family:'Inter',sans-serif; font-size:16px; font-weight:800; color:var(--text-2); letter-spacing:-.02em; }
+.pi-bar { height:3px; border-radius:3px; background:rgba(255,255,255,0.06); margin-bottom:6px; overflow:hidden; }
+.pi-fill { height:100%; border-radius:3px; }
+.pi-meta { font-size:9px; color:var(--text-3); display:flex; justify-content:space-between; }
+
+/* ─── RIGHT COL — stacked cards ─── */
+.right-col { grid-column:3; grid-row:1/4; display:flex; flex-direction:column; gap:10px; overflow-y:auto; min-height:0; padding-bottom:4px; }
+.right-col::-webkit-scrollbar { width:2px; }
+.right-col::-webkit-scrollbar-thumb { background:var(--glass-2-border); border-radius:2px; }
+
+/* AI GLASS CARD */
+.ai-card { padding:18px; }
+.ai-hd { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.ai-gem { font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); background:var(--amber-soft); border:1px solid rgba(201,137,42,0.2); padding:2px 6px; border-radius:6px; }
+.ai-ttl { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; color:var(--text-2); letter-spacing:.1em; text-transform:uppercase; }
+.ai-i { padding:8px 0; border-bottom:1px solid var(--glass-1-border); font-size:10px; color:var(--text-2); line-height:1.5; display:flex; gap:7px; }
+.ai-i:last-child { border-bottom:none; padding-bottom:0; }
+.ai-ar { color:var(--amber); flex-shrink:0; margin-top:1px; }
+
+/* RISKS GLASS CARD */
+.risk-card { padding:16px 18px; }
+.risk-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--glass-1-border); }
+.risk-item:last-child { border-bottom:none; padding-bottom:0; }
+.risk-bar { width:3px; height:28px; border-radius:2px; flex-shrink:0; }
+.rb-h { background:var(--red); box-shadow:0 0 8px rgba(212,64,64,0.6); }
+.rb-m { background:var(--amber); box-shadow:0 0 6px rgba(201,137,42,0.4); }
+.rb-l { background:var(--green); }
+.risk-txt { }
+.risk-lv { font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+.risk-d { font-size:10px; color:var(--text-2); }
+
+/* NOTIF GLASS CARD */
+.notif-card { padding:16px 18px; }
+.notif-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.notif-ttl { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; color:var(--text-2); letter-spacing:.1em; text-transform:uppercase; }
+.notif-cnt { font-size:9px; color:var(--amber); background:var(--amber-soft); border:1px solid rgba(201,137,42,0.2); padding:1px 5px; border-radius:6px; }
+.notif-i { display:flex; gap:8px; align-items:flex-start; padding:7px 0; border-bottom:1px solid var(--glass-1-border); font-size:10px; color:var(--text-2); line-height:1.4; }
+.notif-i:last-child { border-bottom:none; padding-bottom:0; }
+.nd { width:5px; height:5px; border-radius:50%; background:var(--amber); box-shadow:0 0 6px rgba(201,137,42,0.5); margin-top:4px; flex-shrink:0; }
+.nd.rd { background:var(--glass-2-border); box-shadow:none; }
+
+/* DAILY BOARD MINI */
+.board-card { padding:14px 16px; flex-shrink:0; }
+.mini-cols { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px; }
+.mini-col { }
+.mc-hd { font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--glass-1-border); }
+.mc-item { font-size:9px; color:var(--text-2); padding:5px 8px; border-radius:6px; background:var(--glass-1-bg); border:1px solid var(--glass-1-border); margin-bottom:4px; line-height:1.3; }
+
+/* ─── BOTTOM ROW — col 1+2, row 3 ─── */
+.schedule-card { grid-column:1/3; grid-row:3; padding:16px 20px; display:flex; align-items:center; gap:20px; }
+.sch-lbl { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; color:var(--text-2); letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; flex-shrink:0; }
+.sch-items { display:flex; gap:10px; flex:1; overflow:hidden; }
+.sch-item { padding:8px 14px; border-radius:8px; background:var(--glass-1-bg); border:1px solid var(--glass-1-border); flex-shrink:0; display:flex; align-items:center; gap:8px; cursor:pointer; transition:all .2s; }
+.sch-item:hover { background:var(--glass-2-bg); }
+.sch-item.on { background:var(--glass-3-bg); border-color:rgba(201,137,42,0.25); }
+.sch-time { font-size:9px; color:var(--amber); font-weight:500; white-space:nowrap; }
+.sch-name { font-size:10px; color:var(--text); white-space:nowrap; }
+.sch-sep { width:1px; height:24px; background:var(--glass-1-border); flex-shrink:0; }
+
+/* AI TAG */
+.ai-tag { display:inline-flex; align-items:center; gap:2px; font-size:8px; letter-spacing:.08em; background:var(--amber-soft); color:var(--amber); border:1px solid rgba(201,137,42,0.2); padding:1px 5px; border-radius:4px; text-transform:uppercase; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.hdr-card { animation:fadeUp .35s ease both; }
+.sprint-card { animation:fadeUp .35s .05s ease both; }
+.tasks-card { animation:fadeUp .4s .08s ease both; }
+.projects-card { animation:fadeUp .4s .12s ease both; }
+.right-col { animation:fadeUp .45s .15s ease both; }
+.schedule-card { animation:fadeUp .45s .2s ease both; }
+</style>
+</head>
+<body>
+<div class="bg-light-3"></div>
+
+<div class="shell">
+  <!-- RAIL -->
+  <nav class="rail">
+    <div class="rail-logo">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5" fill="none" stroke="#C9892A" stroke-width="1.5"/>
+        <polygon points="12,5.5 18.5,9 18.5,15 12,18.5 5.5,15 5.5,9" fill="none" stroke="#C9892A" stroke-width="1" opacity="0.5"/>
+        <circle cx="12" cy="12" r="2" fill="#C9892A"/>
+      </svg>
+    </div>
+    <div class="ri on" title="Dashboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></div>
+    <div class="ri" title="Tasks"><svg viewBox="0 0 16 16" fill="currentColor" stroke="none"><rect x="2" y="3" width="12" height="1.2" rx=".6" opacity=".5"/><rect x="2" y="7" width="9" height="1.2" rx=".6" opacity=".5"/><rect x="2" y="11" width="11" height="1.2" rx=".6" opacity=".5"/></svg></div>
+    <div class="ri" title="Projects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 12V6l6-4 6 4v6l-6 2-6-2z"/></svg></div>
+    <div class="ri" title="Board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="2" width="3" height="12" rx="1"/><rect x="6.5" y="2" width="3" height="8" rx="1"/><rect x="11" y="2" width="3" height="10" rx="1"/></svg></div>
+    <div class="rdiv"></div>
+    <div class="ri" title="Sprints"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2L14 8L8 14L2 8Z"/></svg></div>
+    <div class="ri" title="CRM"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+    <div class="ri" title="KPIs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><polyline points="2,12 5,7 8,10 11,4 14,7"/></svg></div>
+    <div class="ri" title="Risks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2L14 13H2Z"/><line x1="8" y1="6" x2="8" y2="9"/><circle cx="8" cy="11" r=".5" fill="currentColor" stroke="none"/></svg></div>
+    <div class="rdiv"></div>
+    <div class="ri" title="Insights"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="7" r="4"/><path d="M6 11.5L8 14L10 11.5"/></svg></div>
+    <div class="ri" style="margin-top:auto" title="Notifs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2a4 4 0 0 1 4 4v3l1.5 2h-11L4 9V6a4 4 0 0 1 4-4z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-wordmark">Colony<span>.</span></div>
+      <div class="tb-page">Overview</div>
+      <div class="tb-right">
+        <div class="tb-pill">● Live · Sprint 04</div>
+        <div class="tb-av">O</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- HEADER CARD: spans 2 cols -->
+      <div class="hdr-card g3">
+        <div>
+          <div class="hdr-title">Good morning, <em>Olu.</em></div>
+          <div class="hdr-sub">Mon 27 Apr 2026 · Week 17 · 8 days in sprint</div>
+        </div>
+        <div class="hdr-kpis">
+          <div class="hdr-kpi">
+            <div class="hdr-kpi-n a">48</div>
+            <div class="hdr-kpi-l">Active</div>
+            <div class="hdr-kpi-d u">↑ 6</div>
+          </div>
+          <div class="hdr-sep"></div>
+          <div class="hdr-kpi">
+            <div class="hdr-kpi-n">127</div>
+            <div class="hdr-kpi-l">Done</div>
+            <div class="hdr-kpi-d u">↑ 14</div>
+          </div>
+          <div class="hdr-sep"></div>
+          <div class="hdr-kpi">
+            <div class="hdr-kpi-n">9</div>
+            <div class="hdr-kpi-l">Projects</div>
+            <div class="hdr-kpi-d">3 at risk</div>
+          </div>
+          <div class="hdr-sep"></div>
+          <div class="hdr-kpi">
+            <div class="hdr-kpi-n r">3</div>
+            <div class="hdr-kpi-l">Blocked</div>
+            <div class="hdr-kpi-d d">2 critical</div>
+          </div>
+          <div class="hdr-sep"></div>
+          <div class="hdr-kpi">
+            <div class="hdr-kpi-n g">84%</div>
+            <div class="hdr-kpi-l">Velocity</div>
+            <div class="hdr-kpi-d u">↑ 8%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASKS CARD -->
+      <div class="tasks-card g1">
+        <div class="card-hd">
+          <span class="card-lbl">Tasks</span>
+          <span class="card-cnt">48</span>
+          <span class="card-act">+ New</span>
+        </div>
+        <div class="task-list">
+          <div class="task-item hl">
+            <div class="ti-pri tc"></div>
+            <div class="ti-main">
+              <div class="ti-name">Redesign auth flow <span class="ai-tag">AI</span></div>
+              <div class="ti-meta"><span>Platform</span><span>·</span><span>James D.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">JD</div>
+              <span class="spill sp-prog">In Progress</span>
+              <div class="ti-due sn">Apr 29</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri th"></div>
+            <div class="ti-main">
+              <div class="ti-name">Sprint planning doc v2</div>
+              <div class="ti-meta"><span>Operations</span><span>·</span><span>Sarah A.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">SA</div>
+              <span class="spill sp-rev">In Review</span>
+              <div class="ti-due sn">Apr 30</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri tc"></div>
+            <div class="ti-main">
+              <div class="ti-name">Fix payment gateway timeout</div>
+              <div class="ti-meta"><span>Platform</span><span>·</span><span>Tom L.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">TL</div>
+              <span class="spill sp-blk">Blocked</span>
+              <div class="ti-due ov">Apr 26 ↑</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri th"></div>
+            <div class="ti-main">
+              <div class="ti-name">KPI dashboard pipeline <span class="ai-tag">AI</span></div>
+              <div class="ti-meta"><span>Analytics</span><span>·</span><span>Mike K.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">MK</div>
+              <span class="spill sp-prog">In Progress</span>
+              <div class="ti-due">May 3</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri tm"></div>
+            <div class="ti-main">
+              <div class="ti-name">CRM contact import</div>
+              <div class="ti-meta"><span>CRM</span><span>·</span><span>Aisha L.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">AL</div>
+              <span class="spill sp-todo">To Do</span>
+              <div class="ti-due">May 7</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri tm"></div>
+            <div class="ti-main">
+              <div class="ti-name">Risk register Q2 review</div>
+              <div class="ti-meta"><span>Operations</span><span>·</span><span>Olu R.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">RO</div>
+              <span class="spill sp-todo">To Do</span>
+              <div class="ti-due">May 10</div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="ti-pri tl"></div>
+            <div class="ti-main">
+              <div class="ti-name done">Setup CI/CD pipeline</div>
+              <div class="ti-meta"><span>Platform</span><span>·</span><span>Mike K.</span></div>
+            </div>
+            <div class="ti-right">
+              <div class="ti-av">MK</div>
+              <span class="spill sp-done">Done</span>
+              <div class="ti-due">Apr 25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS CARD -->
+      <div class="projects-card g1">
+        <div class="card-hd">
+          <span class="card-lbl">Projects</span>
+          <span class="card-cnt">9</span>
+          <span class="card-act">View All</span>
+        </div>
+        <div class="proj-grid">
+          <div class="proj-item on">
+            <div class="pi-top"><div class="pi-dot" style="background:var(--amber);box-shadow:0 0 8px rgba(201,137,42,0.5)"></div><div class="pi-name">Colony Platform</div><div class="pi-pct">68%</div></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:68%;background:linear-gradient(90deg,var(--amber),rgba(201,137,42,0.5));box-shadow:0 0 6px rgba(201,137,42,0.4)"></div></div>
+            <div class="pi-meta"><span>14 tasks</span><span style="color:var(--red)">3 blocked</span></div>
+          </div>
+          <div class="proj-item">
+            <div class="pi-top"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-name">CRM Module</div><div class="pi-pct">45%</div></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:45%;background:var(--blue)"></div></div>
+            <div class="pi-meta"><span>8 tasks</span><span>on track</span></div>
+          </div>
+          <div class="proj-item">
+            <div class="pi-top"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-name">Analytics Pipeline</div><div class="pi-pct">82%</div></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:82%;background:var(--green)"></div></div>
+            <div class="pi-meta"><span>6 tasks</span><span style="color:var(--green)">ahead</span></div>
+          </div>
+          <div class="proj-item">
+            <div class="pi-top"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-name">Marketing Site</div><div class="pi-pct">30%</div></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:30%;background:var(--purple)"></div></div>
+            <div class="pi-meta"><span>5 tasks</span><span>on track</span></div>
+          </div>
+          <div class="proj-item">
+            <div class="pi-top"><div class="pi-dot" style="background:var(--red)"></div><div class="pi-name">Mobile App v2</div><div class="pi-pct">22%</div></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:22%;background:var(--red)"></div></div>
+            <div class="pi-meta"><span>11 tasks</span><span style="color:var(--red)">at risk</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div class="right-col">
+
+        <!-- SPRINT CARD -->
+        <div class="sprint-card g2">
+          <div class="card-hd" style="padding:0 0 10px;border-bottom:1px solid var(--glass-1-border);margin-bottom:14px">
+            <span class="card-lbl">Sprint 04</span>
+            <span class="card-cnt" style="margin-left:auto">Apr 21 – May 4</span>
+          </div>
+          <div class="sp-ring-wrap">
+            <div class="sp-ring">
+              <svg viewBox="0 0 56 56">
+                <circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+                <circle cx="28" cy="28" r="22" fill="none" stroke="#C9892A" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="138.2" stroke-dashoffset="52.5"
+                  style="filter:drop-shadow(0 0 4px rgba(201,137,42,0.5))"/>
+              </svg>
+              <div class="sp-ring-pct">62%</div>
+            </div>
+            <div class="sp-breakdown">
+              <div class="sp-bd"><div class="sp-bd-n">24</div><div class="sp-bd-l">Done</div></div>
+              <div class="sp-bd"><div class="sp-bd-n" style="color:var(--amber)">12</div><div class="sp-bd-l">Active</div></div>
+              <div class="sp-bd"><div class="sp-bd-n" style="color:var(--red)">3</div><div class="sp-bd-l">Blocked</div></div>
+              <div class="sp-bd"><div class="sp-bd-n" style="color:var(--text-3)">39</div><div class="sp-bd-l">Total</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY BOARD MINI -->
+        <div class="board-card g2">
+          <div class="card-hd" style="padding:0 0 10px;border-bottom:1px solid var(--glass-1-border)">
+            <span class="card-lbl">Daily Board</span>
+            <span class="card-act">Open Full</span>
+          </div>
+          <div class="mini-cols">
+            <div class="mini-col"><div class="mc-hd">Todo</div>
+              <div class="mc-item">CRM import</div>
+              <div class="mc-item">Risk review</div>
+            </div>
+            <div class="mini-col"><div class="mc-hd">Active</div>
+              <div class="mc-item">Auth redesign</div>
+              <div class="mc-item">KPI pipeline</div>
+              <div class="mc-item">Rate limiter</div>
+            </div>
+            <div class="mini-col"><div class="mc-hd">Review</div>
+              <div class="mc-item">Sprint doc</div>
+              <div class="mc-item">Email copy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI CARD -->
+        <div class="ai-card g3">
+          <div class="ai-hd"><span class="ai-gem">Gemini</span><span class="ai-ttl">AI Insights</span></div>
+          <div class="ai-i"><span class="ai-ar">→</span><span>Sprint 04 velocity 8% above avg. Scope increase for S05 recommended.</span></div>
+          <div class="ai-i"><span class="ai-ar">→</span><span>Payment gateway blocker needs escalation today — highest risk item.</span></div>
+          <div class="ai-i"><span class="ai-ar">→</span><span>James has 6 open tasks. Redistribute before May 1 deadline.</span></div>
+        </div>
+
+        <!-- RISKS CARD -->
+        <div class="risk-card g2">
+          <div class="card-hd" style="padding:0 0 10px;border-bottom:1px solid var(--glass-1-border)">
+            <span class="card-lbl">Risks</span>
+            <span class="card-cnt" style="color:var(--red);border-color:rgba(212,64,64,0.2);background:rgba(212,64,64,0.08)">3</span>
+          </div>
+          <div class="risk-item"><div class="risk-bar rb-h"></div><div class="risk-txt"><div class="risk-lv">High</div><div class="risk-d">Payment gateway timeout</div></div></div>
+          <div class="risk-item"><div class="risk-bar rb-m"></div><div class="risk-txt"><div class="risk-lv">Medium</div><div class="risk-d">Mobile deadline slipping</div></div></div>
+          <div class="risk-item"><div class="risk-bar rb-l"></div><div class="risk-txt"><div class="risk-lv">Low</div><div class="risk-d">API quota at 78%</div></div></div>
+        </div>
+
+        <!-- NOTIFICATIONS CARD -->
+        <div class="notif-card g1">
+          <div class="notif-hd"><span class="notif-ttl">Notifications</span><span class="notif-cnt">4 new</span></div>
+          <div class="notif-i"><div class="nd"></div><span>Tom flagged payment gateway as <strong style="color:var(--red)">CRITICAL</strong></span></div>
+          <div class="notif-i"><div class="nd"></div><span>Sprint 04 review scheduled: May 4, 10am</span></div>
+          <div class="notif-i"><div class="nd rd"></div><span>KPI dashboard merged to main branch</span></div>
+          <div class="notif-i"><div class="nd rd"></div><span>Sarah completed sprint planning review</span></div>
+        </div>
+
+      </div>
+
+      <!-- SCHEDULE STRIP -->
+      <div class="schedule-card g1">
+        <span class="sch-lbl">Today</span>
+        <div class="sch-items">
+          <div class="sch-item on"><div class="sch-time">09:00</div><div class="sch-name">Sprint standup</div></div>
+          <div class="sch-sep"></div>
+          <div class="sch-item"><div class="sch-time">11:00</div><div class="sch-name">Platform review</div></div>
+          <div class="sch-sep"></div>
+          <div class="sch-item"><div class="sch-time">14:00</div><div class="sch-name">CRM demo</div></div>
+          <div class="sch-sep"></div>
+          <div class="sch-item"><div class="sch-time">16:30</div><div class="sch-name">Design sync</div></div>
+          <div class="sch-sep"></div>
+          <div class="sch-item"><div class="sch-time">17:00</div><div class="sch-name">Risk debrief</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

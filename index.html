@@ -1,11 +1,142 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=colony_prototype.html">
-<title>Colony</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colony — Design Direction Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050507;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ── NAV BAR ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:48px;z-index:9999;
+  background:rgba(5,5,7,0.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:center;padding:0 20px;gap:4px;
+}
+
+/* Logo */
+.nav-logo{
+  display:flex;align-items:center;gap:9px;
+  padding-right:16px;margin-right:4px;
+  border-right:1px solid rgba(255,255,255,0.08);flex-shrink:0;
+}
+.nav-logo-text{
+  font-size:13px;font-weight:700;letter-spacing:0.14em;
+  text-transform:uppercase;color:rgba(255,255,255,0.88);
+}
+
+/* Section groups */
+.nav-group{
+  display:flex;align-items:center;gap:1px;
+  padding-left:12px;position:relative;
+}
+.nav-group::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  height:14px;width:1px;background:rgba(255,255,255,0.08);
+}
+
+.nav-label{
+  font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.2em;
+  text-transform:uppercase;color:rgba(255,255,255,0.2);
+  padding:0 8px;flex-shrink:0;
+}
+
+.nav-btn{
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.08em;
+  text-transform:uppercase;padding:5px 11px;border-radius:6px;
+  cursor:pointer;color:rgba(255,255,255,0.36);transition:all 0.16s;
+  background:none;border:1px solid transparent;white-space:nowrap;
+}
+.nav-btn:hover{color:rgba(255,255,255,0.75);background:rgba(255,255,255,0.05)}
+.nav-btn.active{
+  color:#C9892A;background:rgba(201,137,42,0.1);
+  border-color:rgba(201,137,42,0.22);
+}
+
+.nav-spacer{flex:1}
+
+.nav-build{
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.15em;
+  text-transform:uppercase;color:rgba(255,255,255,0.16);
+  padding-left:14px;border-left:1px solid rgba(255,255,255,0.08);flex-shrink:0;
+}
+.nav-build span{color:rgba(201,137,42,0.45)}
+
+/* ── FRAMES ── */
+.frame-wrap{position:fixed;top:48px;left:0;right:0;bottom:0}
+
+.dir-frame{
+  position:absolute;inset:0;width:100%;height:100%;
+  border:none;opacity:0;pointer-events:none;
+  transition:opacity 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+.dir-frame.active{opacity:1;pointer-events:all}
+</style>
 </head>
 <body>
-<script>window.location.href = 'colony_prototype.html';</script>
+
+<!-- NAV -->
+<nav class="nav">
+
+  <!-- Logo -->
+  <div class="nav-logo">
+    <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+      <polygon points="11,1 20,6 20,16 11,21 2,16 2,6" fill="none" stroke="#C9892A" stroke-width="1.4"/>
+      <polygon points="11,5 16.5,8.5 16.5,13.5 11,17 5.5,13.5 5.5,8.5" fill="none" stroke="#C9892A" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="11" cy="11" r="2" fill="#C9892A"/>
+    </svg>
+    <span class="nav-logo-text">Colony</span>
+  </div>
+
+  <!-- App -->
+  <div class="nav-group">
+    <span class="nav-label">App</span>
+    <button class="nav-btn active" onclick="show('prototype')" data-id="prototype">Prototype</button>
+  </div>
+
+  <!-- Dashboards -->
+  <div class="nav-group">
+    <span class="nav-label">Dashboard</span>
+    <button class="nav-btn" onclick="show('dash-01')" data-id="dash-01">01 Dark Canvas</button>
+    <button class="nav-btn" onclick="show('dash-02')" data-id="dash-02">02 Cinematic</button>
+    <button class="nav-btn" onclick="show('dash-03')" data-id="dash-03">03 Depth</button>
+  </div>
+
+  <!-- Modals -->
+  <div class="nav-group">
+    <span class="nav-label">Modal</span>
+    <button class="nav-btn" onclick="show('modal-01')" data-id="modal-01">01 Dark Canvas</button>
+    <button class="nav-btn" onclick="show('modal-02')" data-id="modal-02">02 Cinematic</button>
+    <button class="nav-btn" onclick="show('modal-03')" data-id="modal-03">03 Depth</button>
+  </div>
+
+  <div class="nav-spacer"></div>
+  <div class="nav-build">Build <span>3.0</span></div>
+
+</nav>
+
+<!-- FRAMES -->
+<div class="frame-wrap">
+  <iframe class="dir-frame active" id="f-prototype" src="colony_prototype.html"    title="Prototype"></iframe>
+  <iframe class="dir-frame"        id="f-dash-01"   src="colony_dashboard_01.html" title="Dashboard 01 — Dark Canvas"></iframe>
+  <iframe class="dir-frame"        id="f-dash-02"   src="colony_dashboard_02.html" title="Dashboard 02 — Cinematic"></iframe>
+  <iframe class="dir-frame"        id="f-dash-03"   src="colony_dashboard_03.html" title="Dashboard 03 — Depth"></iframe>
+  <iframe class="dir-frame"        id="f-modal-01"  src="colony_modal_01.html"     title="Modal 01 — Dark Canvas"></iframe>
+  <iframe class="dir-frame"        id="f-modal-02"  src="colony_modal_02.html"     title="Modal 02 — Cinematic"></iframe>
+  <iframe class="dir-frame"        id="f-modal-03"  src="colony_modal_03.html"     title="Modal 03 — Depth"></iframe>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.dir-frame').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  const frame = document.getElementById('f-' + id);
+  if (frame) frame.classList.add('active');
+}
+</script>
+
 </body>
 </html>
